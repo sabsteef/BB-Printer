@@ -34,6 +34,8 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSFaceIDUsageDescription</key>
+	<string>BB-Printer asks for Face ID before it copies the pairing code.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>BB-Printer connects to the bridge on your home network.</string>
 	<key>NSSupportsLiveActivities</key>

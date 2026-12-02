@@ -56,6 +56,7 @@ targets:
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
         NSLocalNetworkUsageDescription: BB-Printer connects to the bridge on your home network.
+        NSFaceIDUsageDescription: BB-Printer asks for Face ID before it copies the pairing code.
   PrintBridgeWidgets:
     type: app-extension
     platform: iOS

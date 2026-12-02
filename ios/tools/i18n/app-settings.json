@@ -146,5 +146,14 @@
   "This device is revoked on the bridge. You can still view, but need to sign in again to control.": "Dit toestel wordt op de bridge ingetrokken. Kijken kan nog, bedienen pas na opnieuw inloggen.",
   "Unpair app?": "App ontkoppelen?",
   "Unpair": "Ontkoppel",
-  "This device is first revoked on the bridge. The keys are removed from this device; you need the pairing code to pair again.": "Dit toestel wordt eerst op de bridge ingetrokken. De sleutels worden van dit toestel verwijderd; je hebt de koppelcode nodig om opnieuw te koppelen."
+  "This device is first revoked on the bridge. The keys are removed from this device; you need the pairing code to pair again.": "Dit toestel wordt eerst op de bridge ingetrokken. De sleutels worden van dit toestel verwijderd; je hebt de koppelcode nodig om opnieuw te koppelen.",
+  "Pair a new device": "Nieuw toestel koppelen",
+  "Copy pairing code": "Kopieer koppelcode",
+  "Sign in to pair a new device.": "Log in om een nieuw toestel te koppelen.",
+  "Copy the pairing code here and paste it in the app on the other device. With the same Apple account nearby you can paste it there directly.": "Kopieer hier de koppelcode en plak hem in de app op het andere toestel. Is dat in de buurt met hetzelfde Apple-account, dan kun je hem daar direct plakken.",
+  "Set a passcode on this device first. Without it the pairing code cannot be protected.": "Stel eerst een toegangscode in op dit toestel. Zonder is de koppelcode niet te beschermen.",
+  "This device could not confirm that it is you. The code was not copied.": "Dit toestel kon niet bevestigen dat jij het bent. De code is niet gekopieerd.",
+  "Confirm that you want to copy the pairing code.": "Bevestig dat je de koppelcode wilt kopiëren.",
+  "Copied. The code is removed from this device's clipboard after 2 minutes. Copies pasted or saved elsewhere remain.": "Gekopieerd. De code verdwijnt na 2 minuten van het klembord van dit toestel. Kopieën die al elders zijn geplakt of bewaard, blijven bestaan.",
+  "Treat the code like a password: whoever has it can see the printer, camera, files and history. Revoking a device does not cancel the code. To control the printer, the new device must still sign in.": "Behandel de code als een wachtwoord: wie hem heeft, kan de printer, camera, bestanden en geschiedenis zien. Een toestel intrekken maakt de code niet ongeldig. Om te besturen moet het nieuwe toestel nog inloggen."
 }

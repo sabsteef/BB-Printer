@@ -58,6 +58,18 @@ nonisolated struct BridgeConfig: Codable, Sendable, Equatable {
         return BridgeConfig(baseURL: url, accessClientID: id, accessClientSecret: secret, token: payload.token)
     }
 
+    /// The code another device pairs with, in the form `fromPairingCode` reads. Leaves out the device token: a new
+    /// device has to sign in by itself before it may control.
+    func pairingCode() -> String {
+        var payload = ["url": baseURL.absoluteString, "token": token]
+        if !accessClientID.isEmpty {
+            payload["cf_id"] = accessClientID
+            payload["cf_secret"] = accessClientSecret
+        }
+        let data = (try? JSONEncoder().encode(payload)) ?? Data() // strings only: cannot fail
+        return data.base64EncodedString()
+    }
+
     /// Hosts that App Transport Security lets us reach over plain HTTP (NSAllowsLocalNetworking).
     private static func isLocal(_ url: URL) -> Bool {
         guard let host = url.host()?.lowercased() else { return false }

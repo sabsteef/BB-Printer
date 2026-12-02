@@ -25,6 +25,7 @@ struct SettingsView: View {
                 }
                 SettingsLink(title: String(localized: "Change password")) { PasswordView(model: PasswordModel(session: session)) }
                 SettingsLink(title: String(localized: "Trusted devices")) { DevicesView(model: DevicesModel(session: session)) }
+                SettingsLink(title: String(localized: "Pair a new device")) { PairDeviceView(model: PairDeviceModel(session: session)) }
             }
             SettingsGroup(header: String(localized: "Notifications")) {
                 SettingsLink(title: String(localized: "Progress push"), symbol: "bell.badge") {

@@ -1,0 +1,6 @@
+#!/bin/sh
+# Engine wrapper. Orca requires --datadir with system/BBL; build it in the (tmpfs) HOME from the read-only /cfg.
+export LD_LIBRARY_PATH=/opt/orca/lib/orca-runtime:/opt/orca/lib LC_ALL=C XDG_SESSION_TYPE=x11 APPDIR=/opt/orca
+DD="${HOME:-/tmp}/orca-dd"
+mkdir -p "$DD/user" && ln -sfn /cfg/orca/system "$DD/system" || exit 70
+exec /opt/orca/bin/orca-slicer --datadir "$DD" "$@"

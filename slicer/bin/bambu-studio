@@ -1,0 +1,4 @@
+#!/bin/sh
+# Engine wrapper (no shell on user input: slicerd passes a fixed argv). Needs DISPLAY (Xvfb) for 3mf export thumbnails.
+export LD_LIBRARY_PATH=/opt/bs/bin LC_ALL=C XDG_SESSION_TYPE=x11
+exec /opt/bs/bin/bambu-studio "$@"

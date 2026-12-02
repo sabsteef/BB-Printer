@@ -1,0 +1,21 @@
+{
+  "AMS settings": "AMS-instellingen",
+  "Read filament tags": "Filamenttags lezen",
+  "Settings can only be changed while the printer is idle. A switch with an unknown state counts as off when you change another one.": "Instellingen kunnen alleen gewijzigd worden als de printer stil staat. Een schakelaar met onbekende stand telt als uit als je een andere wijzigt.",
+  "Read tags at startup": "Tags lezen bij opstarten",
+  "The AMS reads the filament tags when the printer is switched on.": "De AMS leest de filamenttags als de printer wordt aangezet.",
+  "Read tags on insert": "Tags lezen bij plaatsen",
+  "The AMS reads the tag when you insert a new spool.": "De AMS leest de tag als je een nieuwe spoel plaatst.",
+  "Estimate remaining filament": "Resterend filament schatten",
+  "The AMS estimates how much filament is left on a spool.": "De AMS schat hoeveel filament er nog op een spoel zit.",
+  "Camera": "Camera",
+  "These settings are stored on the printer.": "Deze instellingen worden op de printer bewaard.",
+  "Camera %lld": "Camera %lld",
+  "Records a timelapse video of each print.": "Maakt van elke print een timelapse-video.",
+  "Record while printing": "Opnemen tijdens printen",
+  "Saves a video of the print to the printer storage.": "Bewaart een video van de print in het printergeheugen.",
+  "The printer does not offer this resolution.": "De printer biedt deze resolutie niet aan.",
+  "The printer does not offer this camera.": "De printer biedt deze camera niet aan.",
+  "You cannot skip every object. Stop the print instead.": "Je kunt niet alle objecten overslaan. Stop de print in plaats daarvan.",
+  "The file of this print exists on both USB and internal storage, so the objects cannot be listed.": "Het bestand van deze print staat op zowel USB als intern geheugen, dus de objecten kunnen niet getoond worden."
+}

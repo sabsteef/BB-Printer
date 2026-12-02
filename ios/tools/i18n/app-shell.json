@@ -1,0 +1,65 @@
+{
+  "Close": "Sluit",
+  "%lld degrees": {
+    "en": {
+      "one": "%lld degree",
+      "other": "%lld degrees"
+    },
+    "nl": {
+      "one": "%lld graad",
+      "other": "%lld graden"
+    }
+  },
+  "target %lld": "doel %lld",
+  "active": "actief",
+  "Error": "Fout",
+  "Warning": "Waarschuwing",
+  "Info": "Info",
+  "Success": "Gelukt",
+  "Critical": "Kritiek",
+  "Serious": "Ernstig",
+  "Information": "Informatie",
+  "Notice": "Melding",
+  "heating up": "aan het opwarmen",
+  "cooling down": "aan het afkoelen",
+  "No description available for this code.": "Geen beschrijving beschikbaar voor deze code.",
+  "%@: %@, code %@": "%@: %@, code %@",
+  "Models": "Modellen",
+  "Devices": "Apparaten",
+  "Me": "Ik",
+  "Collections and likes": {
+    "nl": "Collecties en likes",
+    "manual": true
+  },
+  "Filament library": {
+    "nl": "Filamentbibliotheek",
+    "manual": true
+  },
+  "Coming soon": "Binnenkort",
+  "Settings": "Instellingen",
+  "This device can control": "Dit toestel mag bedienen",
+  "View only, not logged in": "Alleen kijken, niet ingelogd",
+  "Opens account and settings": "Opent account en instellingen",
+  "Print history": "Printgeschiedenis",
+  "Loading timelapses...": "Timelapses laden...",
+  "USB not connected": "USB niet aangesloten",
+  "Insert a USB stick in the printer to see timelapses.": "Steek een USB-stick in de printer om timelapses te zien.",
+  "Loading failed": "Laden mislukt",
+  "Try again": "Opnieuw proberen",
+  "No timelapses": "Geen timelapses",
+  "Turn on timelapse when printing to get videos.": "Zet timelapse aan bij het printen om video's te krijgen.",
+  "Delete %@?": "%@ verwijderen?",
+  "Delete timelapse?": "Timelapse verwijderen?",
+  "Delete": "Verwijder",
+  "Cancel": "Annuleer",
+  "This cannot be undone.": "Dit kan niet ongedaan worden gemaakt.",
+  "Something went wrong": "Er ging iets mis",
+  "OK": "OK",
+  "Downloading": "Wordt gedownload",
+  "Downloads and plays the video": "Downloadt en speelt de video af",
+  "Playback not possible in the app": "Afspelen niet mogelijk in de app",
+  "The app cannot play this video format (AVI). Share the file to open it elsewhere.": "Dit videoformaat (AVI) speelt de app niet af. Deel het bestand om het elders te openen.",
+  "Share": "Deel",
+  "Timelapse": "Timelapse",
+  "Print job": "Print"
+}

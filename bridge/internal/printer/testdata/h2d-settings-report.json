@@ -1,0 +1,33 @@
+{
+  "print": {
+    "gcode_state": "IDLE",
+    "cfg": "4C0341FDA93",
+    "fun": "4027FF18FFF9CB7",
+    "aux": "2000004",
+    "stat": "640258000",
+    "home_flag": -1067098984,
+    "xcam": {
+      "allow_skip_parts": false,
+      "buildplate_marker_detector": true,
+      "cfg": 8088727,
+      "first_layer_inspector": true,
+      "halt_print_sensitivity": "medium",
+      "print_halt": true,
+      "printing_monitor": true,
+      "spaghetti_detector": true
+    },
+    "ams": {
+      "insert_flag": true,
+      "power_on_flag": true
+    },
+    "ipcam": {
+      "resolution": "1080p",
+      "current_liveview": 4,
+      "support_liveview_cams": [
+        4
+      ],
+      "timelapse": "disable",
+      "ipcam_record": "disable"
+    }
+  }
+}

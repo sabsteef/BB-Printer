@@ -1,0 +1,13 @@
+// Shared build settings. Personal values (bundle ID, signing team) go in Local.xcconfig,
+// which is gitignored. Example Local.xcconfig:
+//   APP_BUNDLE_IDENTIFIER = com.yourname.printbridge   (the widget extension gets ".widgets" appended)
+//   DEVELOPMENT_TEAM = ABCDE12345
+APP_BUNDLE_IDENTIFIER = com.example.printbridge
+
+// Live Activity push from the bridge needs the Push Notifications capability, which personal
+// (free) teams cannot use. Without it the Live Activity still works, updated by the app itself.
+// With a paid team, add to Local.xcconfig:
+//   PUSH_ENTITLEMENTS = PrintBridge/PrintBridge.entitlements
+PUSH_ENTITLEMENTS =
+
+#include? "Local.xcconfig"

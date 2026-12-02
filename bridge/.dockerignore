@@ -1,0 +1,7 @@
+# Build context of bridge/Dockerfile: never ship runtime data or secrets into an image layer.
+data
+.env
+*.env.local
+slicer-jobs
+bridge
+cf-access.json

@@ -1,0 +1,142 @@
+import CoreGraphics
+
+/// Geometry of the AMS illustration. Pure so it is unit-tested; the view only draws what this says.
+nonisolated struct AMSSceneLayout: Equatable {
+    enum Side: Equatable { case left, right }
+
+    struct UnitSpec: Equatable {
+        let id: Int
+        let slotCount: Int
+        let isHighTemp: Bool
+        let side: Side
+    }
+
+    struct UnitFrame: Equatable {
+        let id: Int
+        let side: Side
+        let housing: CGRect
+        /// One rect per slot (spool area, inside the housing).
+        let spools: [CGRect]
+        let pill: CGRect
+        var baseCenter: CGPoint { CGPoint(x: housing.midX, y: housing.maxY) }
+    }
+
+    let width: CGFloat
+    let units: [UnitFrame]
+    /// Present only when units sit on both sides.
+    let dashedX: CGFloat?
+    let midX: CGFloat
+    let isLarge: Bool
+    let spoolHeight: CGFloat
+    let pillWidth: CGFloat
+    /// Horizontal span of each half (the full width on single-nozzle printers).
+    let leftRegion: ClosedRange<CGFloat>
+    let rightRegion: ClosedRange<CGFloat>
+
+    func region(_ side: Side) -> ClosedRange<CGFloat> { side == .left ? leftRegion : rightRegion }
+
+    /// Chip rects of a side, left-aligned in its half; at least a touch target wide, so a crowded row overflows (scrolls).
+    func chipFrames(side: Side, count: Int) -> [CGRect] {
+        guard count > 0 else { return [] }
+        let r = region(side)
+        let w = max(Self.minChipWidth, min(Self.maxChipWidth, (r.upperBound - r.lowerBound - CGFloat(count - 1) * Self.chipGap) / CGFloat(count)))
+        return (0..<count).map {
+            CGRect(x: r.lowerBound + CGFloat($0) * (w + Self.chipGap), y: (Self.tabsHeight - Self.chipHeight) / 2, width: w, height: Self.chipHeight)
+        }
+    }
+
+    // Vertical stops
+    static let pad: CGFloat = 6
+    /// Tab chip row at the top of each half.
+    static let tabsHeight: CGFloat = 44
+    static let chipHeight: CGFloat = 28
+    static let chipGap: CGFloat = 4
+    static let maxChipWidth: CGFloat = 46
+    /// Chips never get narrower than a touch target; a crowded row scrolls.
+    static let minChipWidth: CGFloat = 44
+    static let captionY: CGFloat = tabsHeight + 8
+    static let labelTop: CGFloat = tabsHeight + 26
+    static let labelBlock: CGFloat = 22
+    static let leader: CGFloat = 8
+    static let archPad: CGFloat = 10
+    static let baseHeight: CGFloat = 16
+    static let housingPad: CGFloat = 2
+    static func pillWidth(large: Bool) -> CGFloat { large ? 26 : 22 }
+    static let unitGap: CGFloat = 8
+    static let nozzleDX: CGFloat = 26
+    static let headWidth: CGFloat = 82
+    static let headHeight: CGFloat = 16
+    static let nozzleHeight: CGFloat = 24
+    static let feedGap: CGFloat = 30
+
+    static func spoolHeight(large: Bool) -> CGFloat { large ? 84 : 52 }
+    /// Spool image width / height (SpoolArt is 140 x 192) and the slot share it fills: the housing is only as tall
+    /// as the widest slot needs, so narrow slots do not leave empty space above and below the spools.
+    static let spoolAspect: CGFloat = 140.0 / 192.0
+    static let spoolFill: CGFloat = 1.08
+    static func maxSlotWidth(large: Bool) -> CGFloat { large ? 76 : 52 }
+
+    var housingTop: CGFloat { Self.labelTop + Self.labelBlock + Self.leader }
+    var housingHeight: CGFloat { Self.archPad + spoolHeight + 4 + Self.baseHeight }
+    var housingBottom: CGFloat { housingTop + housingHeight }
+    var toolTop: CGFloat { housingBottom + Self.feedGap }
+    var tipY: CGFloat { toolTop + 6 + Self.nozzleHeight }
+    var height: CGFloat { tipY + 14 }
+
+    func nozzleX(_ side: Side, dual: Bool) -> CGFloat {
+        guard dual else { return midX }
+        return side == .left ? midX - Self.nozzleDX : midX + Self.nozzleDX
+    }
+
+    /// `dual` keeps both halves (and the separator) even when a half shows no unit.
+    init(width: CGFloat, units specs: [UnitSpec], large: Bool, dual: Bool = false) {
+        self.width = width
+        isLarge = large
+        midX = width / 2
+        let pw = Self.pillWidth(large: large)
+        pillWidth = pw
+        let hasLeft = dual || specs.contains { $0.side == .left }, hasRight = dual || specs.contains { $0.side == .right }
+        dashedX = hasLeft && hasRight ? width / 2 : nil
+        let regions: [Side: ClosedRange<CGFloat>] = {
+            if hasLeft && hasRight {
+                return [.left: Self.pad...(width / 2 - 6), .right: (width / 2 + 6)...(width - Self.pad)]
+            }
+            let all = Self.pad...(width - Self.pad)
+            return [.left: all, .right: all]
+        }()
+        leftRegion = regions[.left] ?? Self.pad...(width - Self.pad)
+        rightRegion = regions[.right] ?? Self.pad...(width - Self.pad)
+        let top = Self.labelTop + Self.labelBlock + Self.leader
+        let slotWidths: [Side: CGFloat] = Dictionary(uniqueKeysWithValues: [Side.left, .right].compactMap { side in
+            let group = specs.filter { $0.side == side }
+            guard !group.isEmpty, let region = regions[side] else { return nil }
+            let fixed = group.reduce(CGFloat(0)) { acc, _ in acc + 2 * Self.housingPad + pw + 3 } + CGFloat(group.count - 1) * Self.unitGap
+            let slots = group.reduce(0) { $0 + $1.slotCount }
+            return (side, min(Self.maxSlotWidth(large: large), (region.upperBound - region.lowerBound - fixed) / CGFloat(slots)))
+        })
+        let needed = (slotWidths.values.max() ?? 0) / (Self.spoolAspect * Self.spoolFill)
+        let sh = min(Self.spoolHeight(large: large), max(needed.rounded(.up), 24))
+        spoolHeight = sh
+        var frames: [UnitFrame] = []
+        for side in [Side.left, .right] {
+            let group = specs.filter { $0.side == side }
+            guard !group.isEmpty, let slotW = slotWidths[side] else { continue }
+            let region = side == .left ? leftRegion : rightRegion
+            let fixed = group.reduce(CGFloat(0)) { acc, _ in acc + 2 * Self.housingPad + pw + 3 } + CGFloat(group.count - 1) * Self.unitGap
+            let slots = group.reduce(0) { $0 + $1.slotCount }
+            let total = fixed + slotW * CGFloat(slots)
+            var x = region.lowerBound + (region.upperBound - region.lowerBound - total) / 2
+            for spec in group {
+                let housingW = CGFloat(spec.slotCount) * slotW + 2 * Self.housingPad
+                let housing = CGRect(x: x, y: top, width: housingW, height: Self.archPad + sh + 4 + Self.baseHeight)
+                let spools = (0..<spec.slotCount).map {
+                    CGRect(x: housing.minX + Self.housingPad + CGFloat($0) * slotW, y: top + Self.archPad, width: slotW, height: sh)
+                }
+                frames.append(UnitFrame(id: spec.id, side: side, housing: housing, spools: spools,
+                                        pill: CGRect(x: housing.maxX + 3, y: housing.minY, width: pw, height: housing.height)))
+                x += housingW + pw + 3 + Self.unitGap
+            }
+        }
+        units = frames
+    }
+}

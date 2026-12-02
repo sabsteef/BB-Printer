@@ -1,0 +1,9 @@
+#!/bin/sh
+# Run one command under a private Xvfb (smoke tests; slicerd starts its own Xvfb :99 once).
+Xvfb :99 -screen 0 1280x1024x24 -nolisten tcp >/dev/null 2>&1 &
+XPID=$!
+export DISPLAY=:99
+sleep 1
+"$@"; RC=$?
+kill "$XPID" 2>/dev/null
+exit $RC

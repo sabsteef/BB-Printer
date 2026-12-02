@@ -1,0 +1,13 @@
+{
+  "The sign-in token could not be stored securely on this device. Try again.": "Het inlogtoken kon niet veilig op dit toestel worden bewaard. Probeer het opnieuw.",
+  "The sign-in token could not be erased from the Keychain. It may come back at the next launch; sign out again then.": "Het inlogtoken kon niet uit de Keychain worden gewist. Het kan bij de volgende start terugkomen; log dan opnieuw uit.",
+  "This device may still be trusted on the bridge. Revoke it with: bridge device revoke": "Dit toestel staat mogelijk nog als vertrouwd op de bridge. Trek het in met: bridge device revoke",
+  "Signed out locally, but revoking on the bridge failed. %@": "Lokaal uitgelogd, maar intrekken op de bridge lukte niet. %@",
+  "The keys could not be erased from the Keychain.": "De sleutels konden niet uit de Keychain worden gewist.",
+  "App unpaired. %@": "App ontkoppeld. %@",
+  "You sign in once on this device. After that this device may control the printer; viewing also works without signing in.": "Je logt één keer in op dit toestel. Daarna mag dit toestel de printer bedienen; kijken kan ook zonder inloggen.",
+  "Username": "Gebruikersnaam",
+  "Sign in with SSO": "Inloggen met SSO",
+  "Later": "Later",
+  "Single sign-on": "Single sign-on"
+}

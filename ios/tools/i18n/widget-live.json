@@ -1,0 +1,17 @@
+{
+  "Printing": "Printen",
+  "Paused": "Gepauzeerd",
+  "Preparing": "Voorbereiden",
+  "Finished": "Klaar",
+  "Failed": "Mislukt",
+  "Error": "Fout",
+  "Warning": "Waarschuwing",
+  "Printer error": "Printerfout",
+  "Layer %lld/%lld": "Laag %1$lld/%2$lld",
+  "Left nozzle": "Linker nozzle",
+  "Right nozzle": "Rechter nozzle",
+  "%lld percent": "%lld procent",
+  "%@ remaining": "nog %@",
+  "Left": "Nog",
+  "Progress": "Voortgang"
+}

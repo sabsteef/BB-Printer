@@ -1,0 +1,117 @@
+# Production stack: no published ports. The app reaches the bridge only through the
+# Cloudflare Tunnel (cloudflared -> http://bridge:8080). Put TUNNEL_TOKEN in .env next to this file.
+services:
+  bridge:
+    build: .
+    environment:
+      # Printer settings, the API token, users.json and devices.json live in /data.
+      # Accounts and devices: docker compose exec -it bridge /bridge user add <name> (prompts for password; -it required) | device list | device revoke <id>
+      BRIDGE_GO2RTC_URL: http://go2rtc:1984
+      BRIDGE_CAMERA_RELAY_ADDR: bridge:8554
+      # BRIDGE_PRINT_START: "1"   # TEMPORARY operator switch: allow starting prints (default off); to be replaced by an app setting
+      # Optional SSO (Cloudflare Access + Authentik). The first four together or none; the app then offers SSO login.
+      # BRIDGE_SSO_TEAM_DOMAIN: <team>.cloudflareaccess.com
+      # BRIDGE_SSO_AUD: <audience tag of the dedicated SSO Access application>
+      # BRIDGE_SSO_GROUP: <Authentik group allowed to register devices>
+      # BRIDGE_SSO_IDP_ID: <Cloudflare Access identity provider id of Authentik>
+      # Optional extras:
+      # BRIDGE_SSO_GROUP_CLAIM: <claim path holding the groups; default used when unset>
+      # BRIDGE_SSO_TUNNEL_AUD: <audience tag of the service-token Access application>
+      # BRIDGE_TRUSTED_PROXIES: <comma separated proxy IPs/CIDRs>
+      # Slice and print (optional): bridge side of the job volume shared with the slicer service.
+      # BRIDGE_SLICER_DIR: /slicer-jobs   # absent = feature off
+    volumes:
+      - ./data:/data
+      - ../slicer-jobs:/slicer-jobs   # job files only; /data is never shared with the slicer
+    # Shared group with the slicer (uid/gid 10001): job dirs 2770, files 0660. The volume lives OUTSIDE bridge/
+    # (repo root) so the bridge image build context never sees job files.
+    group_add:
+      - "10001"
+    networks: [default, cam]
+    restart: unless-stopped
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    pids_limit: 100
+    mem_limit: 128m
+
+  go2rtc:
+    image: alexxit/go2rtc:1.9.9
+    # Only the bridge talks to go2rtc. Its API is unauthenticated and accepts exec: sources.
+    # Inline config: nothing to mount, and the stream (with credentials) added by the bridge stays in memory.
+    # rtsp listens on loopback inside this container only: ffmpeg reads the printer stream from it.
+    # printer-mjpeg is the live view: 840x540, 5 fps, about 1 Mbit/s. go2rtc runs ffmpeg only while a client watches.
+    # (go2rtc's HLS output cannot be played by AVPlayer: its playlist only advances when a segment is fetched.)
+    command:
+      - go2rtc
+      - -config
+      - '{"api":{"listen":":1984"},"rtsp":{"listen":"127.0.0.1:8554"},"webrtc":{"listen":""},"streams":{"printer-mjpeg":"ffmpeg:printer#video=mjpeg#height=540#raw=-r 5 -q:v 22"}}'
+    # Own network shared with the bridge only: cloudflared and the other services cannot reach this API.
+    networks: [cam]
+    restart: unless-stopped
+    # go2rtc keeps no state (inline config); ffmpeg only needs scratch space.
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 200
+    mem_limit: 512m
+
+  cloudflared:
+    image: cloudflare/cloudflared:2026.10.0
+    command: ["tunnel", "--no-autoupdate", "run"]
+    env_file:
+      - path: .env
+        required: false
+    depends_on:
+      - bridge
+    restart: unless-stopped
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    pids_limit: 100
+    mem_limit: 128m
+
+  # Slice and print engine (docs: notes/architecture/2026-11-30-nas-slicer.md section 1).
+  # Build once: docker compose build slicer   (needs network at build time only; image about 2 GB).
+  # Host dir first (from the repo root): mkdir -p slicer-jobs && sudo chown 65532:10001 slicer-jobs && sudo chmod 3770 slicer-jobs
+  #   owner = the bridge (65532), group = the slicer (10001), setgid + sticky: the slicer can create and fill
+  #   entries but can neither rename nor delete the bridge's job directories.
+  # No network at all: the bridge talks to it only through files in ../slicer-jobs.
+  slicer:
+    build:
+      context: ..
+      dockerfile: slicer/Dockerfile
+    image: printbridge-slicer:local
+    network_mode: none
+    user: "10001:10001"
+    volumes:
+      - ../slicer-jobs:/jobs
+    tmpfs:
+      - /tmp:size=512m
+      - /home/slicer:size=256m,uid=10001,gid=10001
+    restart: unless-stopped
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    pids_limit: 256
+    mem_limit: 1536m
+    cpus: 2
+    # No single file larger than 1 GiB (the bridge refuses gcode above that anyway): a runaway engine cannot
+    # fill the NAS through the job volume. Add a filesystem quota on the volume for a hard total.
+    ulimits:
+      fsize:
+        soft: 1073741824
+        hard: 1073741824
+
+networks:
+  cam:

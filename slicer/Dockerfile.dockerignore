@@ -1,0 +1,13 @@
+*
+!bridge
+!slicer/flatten
+!slicer/bin
+bridge/data
+bridge/bridge
+# never part of any build context, even inside the allowed bridge/ tree
+bridge/.env
+bridge/*.env.local
+bridge/cf-access.json
+bridge/slicer-jobs
+slicer-jobs
+.env

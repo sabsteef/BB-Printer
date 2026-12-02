@@ -1,0 +1,37 @@
+{
+  "print": {
+    "ams_mapping": [
+      0,
+      1
+    ],
+    "ams_mapping2": [
+      {
+        "ams_id": 0,
+        "slot_id": 0
+      },
+      {
+        "ams_id": 0,
+        "slot_id": 1
+      }
+    ],
+    "auto_bed_leveling": 0,
+    "bed_leveling": false,
+    "bed_type": "auto",
+    "command": "project_file",
+    "extrude_cali_flag": 2,
+    "flow_cali": true,
+    "layer_inspect": true,
+    "nozzle_offset_cali": 2,
+    "param": "Metadata/plate_1.gcode",
+    "profile_id": "0",
+    "project_id": "0",
+    "sequence_id": "7",
+    "subtask_id": "0",
+    "subtask_name": "benchy",
+    "task_id": "0",
+    "timelapse": true,
+    "url": "file:///sdcard/benchy.gcode.3mf",
+    "use_ams": true,
+    "vibration_cali": true
+  }
+}

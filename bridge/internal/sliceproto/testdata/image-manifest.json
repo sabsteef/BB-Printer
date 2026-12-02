@@ -1,0 +1,104 @@
+{
+ "version": 1,
+ "presets": [
+  {
+   "id": "f-h2d04-abs",
+   "kind": "filament",
+   "name": "Bambu ABS @BBL H2D",
+   "engines": [
+    "bs",
+    "orca"
+   ],
+   "files": {
+    "bs": "bs/f-h2d04-abs.json",
+    "orca": "orca/system/BBL/filament/Bambu ABS @BBL H2D.json"
+   },
+   "nozzle": "0.4",
+   "filament_type": "ABS",
+   "filament_id": "GFB00",
+   "temp_min": 240,
+   "temp_max": 280
+  },
+  {
+   "id": "f-h2d08-abs",
+   "kind": "filament",
+   "name": "Bambu ABS @BBL H2D 0.8 nozzle",
+   "engines": [
+    "bs",
+    "orca"
+   ],
+   "files": {
+    "bs": "bs/f-h2d08-abs.json",
+    "orca": "orca/system/BBL/filament/Bambu ABS @BBL H2D 0.8 nozzle.json"
+   },
+   "nozzle": "0.8",
+   "filament_type": "ABS",
+   "filament_id": "GFB00",
+   "temp_min": 240,
+   "temp_max": 280
+  },
+  {
+   "id": "m-h2d04",
+   "kind": "machine",
+   "name": "Bambu Lab H2D 0.4 nozzle",
+   "engines": [
+    "bs",
+    "orca"
+   ],
+   "files": {
+    "bs": "bs/m-h2d04.json",
+    "orca": "orca/system/BBL/machine/Bambu Lab H2D 0.4 nozzle.json"
+   },
+   "nozzle": "0.4",
+   "printer_model": "Bambu Lab H2D",
+   "default": true
+  },
+  {
+   "id": "m-h2d08",
+   "kind": "machine",
+   "name": "Bambu Lab H2D 0.8 nozzle",
+   "engines": [
+    "bs",
+    "orca"
+   ],
+   "files": {
+    "bs": "bs/m-h2d08.json",
+    "orca": "orca/system/BBL/machine/Bambu Lab H2D 0.8 nozzle.json"
+   },
+   "nozzle": "0.8",
+   "printer_model": "Bambu Lab H2D"
+  },
+  {
+   "id": "p-h2d04-012-fine",
+   "kind": "process",
+   "name": "0.12mm Fine @BBL H2D",
+   "engines": [
+    "bs",
+    "orca"
+   ],
+   "files": {
+    "bs": "bs/p-h2d04-012-fine.json",
+    "orca": "orca/system/BBL/process/0.12mm Fine @BBL H2D.json"
+   },
+   "nozzle": "0.4",
+   "quality": "Fine",
+   "layer_height": 0.12
+  },
+  {
+   "id": "p-h2d08-024-balanced-quality",
+   "kind": "process",
+   "name": "0.24mm Balanced Quality @BBL H2D 0.8 nozzle",
+   "engines": [
+    "bs",
+    "orca"
+   ],
+   "files": {
+    "bs": "bs/p-h2d08-024-balanced-quality.json",
+    "orca": "orca/system/BBL/process/0.24mm Balanced Quality @BBL H2D 0.8 nozzle.json"
+   },
+   "nozzle": "0.8",
+   "quality": "Balanced Quality",
+   "layer_height": 0.24
+  }
+ ]
+}

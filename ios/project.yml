@@ -1,0 +1,108 @@
+name: PrintBridge
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+    SWIFT_APPROACHABLE_CONCURRENCY: YES
+    SWIFT_STRICT_CONCURRENCY: complete
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    SWIFT_EMIT_LOC_STRINGS: YES
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+    STRING_CATALOG_GENERATE_SYMBOLS: NO
+targets:
+  PrintBridge:
+    type: application
+    platform: iOS
+    sources: [PrintBridge, Shared]
+    dependencies:
+      - target: PrintBridgeWidgets
+        embed: true
+    configFiles:
+      Debug: Base.xcconfig
+      Release: Base.xcconfig
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_IDENTIFIER)
+        # Empty unless Local.xcconfig opts in: push needs a paid Apple Developer team (see Base.xcconfig).
+        CODE_SIGN_ENTITLEMENTS: $(PUSH_ENTITLEMENTS)
+        GENERATE_INFOPLIST_FILE: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_KEY_CFBundleDisplayName: BB-Printer
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+        TARGETED_DEVICE_FAMILY: "1,2"
+      configs:
+        Debug:
+          APS_ENVIRONMENT: development
+        Release:
+          APS_ENVIRONMENT: production
+    info:
+      path: PrintBridge/Info.plist
+      properties:
+        # Deep links such as printbridge://alerts (notification taps) open the app on a tab.
+        CFBundleURLTypes:
+          - CFBundleURLName: com.example.printbridge
+            CFBundleURLSchemes: [printbridge]
+        NSSupportsLiveActivities: true
+        # Signing team, read at runtime to prefill the APNs form (empty without Local.xcconfig).
+        PrintBridgeTeamID: $(DEVELOPMENT_TEAM)
+        # Plain HTTP only to local addresses (dev bridge / LAN fallback); everything else needs HTTPS.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        NSLocalNetworkUsageDescription: BB-Printer connects to the bridge on your home network.
+  PrintBridgeWidgets:
+    type: app-extension
+    platform: iOS
+    sources: [PrintBridgeWidgets, Shared]
+    configFiles:
+      Debug: Base.xcconfig
+      Release: Base.xcconfig
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_IDENTIFIER).widgets
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: BB-Printer
+        INFOPLIST_KEY_NSSupportsLiveActivities: YES
+        SKIP_INSTALL: YES
+        CURRENT_PROJECT_VERSION: "1"
+        MARKETING_VERSION: "1.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+    info:
+      path: PrintBridgeWidgets/Info.plist
+      properties:
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "1"
+        NSSupportsLiveActivities: true
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+  PrintBridgeTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [PrintBridgeTests]
+    dependencies:
+      - target: PrintBridge
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  PrintBridge:
+    build:
+      targets:
+        PrintBridge: all
+        PrintBridgeWidgets: all
+        PrintBridgeTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      language: en
+      region: US
+      targets: [PrintBridgeTests]
+    archive:
+      config: Release

@@ -3,8 +3,8 @@ package admin
 // dutch translates the fixed texts of the page; a text without a translation stays English.
 var dutch = map[string]string{
 	"bridge": "bridge", "Sign out": "Uitloggen", "Set up": "Instellen", "Sign in": "Inloggen", "Save": "Bewaar", "Add": "Toevoegen", "Copy": "Kopieer", "Copied": "Gekopieerd", "Name": "Naam", "Revoke": "Intrekken",
-	"Choose the password of this page. The setup code is in the log of the bridge:": "Kies het wachtwoord van deze pagina. De instelcode staat in het logboek van de bridge:",
-	"Setup code": "Instelcode", "Password (at least 12 characters)": "Wachtwoord (minstens 12 tekens)", "Password again": "Wachtwoord nogmaals",
+	"Choose the password of this page.": "Kies het wachtwoord van deze pagina.",
+	"Password (at least 12 characters)": "Wachtwoord (minstens 12 tekens)", "Password again": "Wachtwoord nogmaals",
 	"Admin password": "Beheerwachtwoord", "New password": "Nieuw wachtwoord", "Change password": "Wachtwoord wijzigen",
 	"Changes are waiting for a restart.": "Wijzigingen wachten op een herstart.", "Restart the bridge": "Herstart de bridge",
 	"A print is running. Wait until it is finished.": "Er loopt een print. Wacht tot die klaar is.",
@@ -26,7 +26,6 @@ var dutch = map[string]string{
 	"Use this when a pairing code has leaked. Every device, also yours, must pair again. The bridge restarts. Replace the Cloudflare service token at Cloudflare too; it is in the same code.": "Gebruik dit als een koppelcode is uitgelekt. Elk toestel, ook dat van jou, moet opnieuw koppelen. De bridge herstart. Vervang ook het servicetoken bij Cloudflare; dat zit in dezelfde code.",
 	"The printer itself is set up in the app: Settings, Printer connection.": "De printer zelf stel je in de app in: Instellingen, Printerverbinding.",
 
-	"The setup code is wrong. It is in the log of the bridge.":                                  "De instelcode klopt niet. Hij staat in het logboek van de bridge.",
 	"The two passwords differ.":                                                                 "De twee wachtwoorden verschillen.",
 	"The admin password is wrong.":                                                              "Het beheerwachtwoord klopt niet.",
 	"Too many attempts. Wait a while and try again.":                                            "Te veel pogingen. Wacht even en probeer het opnieuw.",

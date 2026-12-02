@@ -2,10 +2,7 @@ package admin
 
 import (
 	"context"
-	"crypto/rand"
-	"crypto/subtle"
 	"embed"
-	"encoding/base32"
 	"errors"
 	"html/template"
 	"log/slog"
@@ -65,10 +62,10 @@ type server struct {
 	tmpl     *template.Template
 
 	mu        sync.Mutex
-	setupCode string // "" once an admin password exists
+	setupOpen bool // no admin password yet: the first visitor on the home network chooses it
 }
 
-// New returns the page's handler. The setup code, if any, is written to the log once.
+// New returns the page's handler. Setup is open only when there was no admin password at start.
 func New(o Options) (http.Handler, error) {
 	if o.Now == nil {
 		o.Now = time.Now
@@ -83,12 +80,8 @@ func New(o Options) (http.Handler, error) {
 	}
 	s.tmpl = tmpl
 	if len(o.Gate.UserNames()) == 0 {
-		buf := make([]byte, 15)
-		if _, err := rand.Read(buf); err != nil {
-			return nil, err
-		}
-		s.setupCode = base32.StdEncoding.EncodeToString(buf)
-		o.Log.Warn("admin page: no password yet; open the page and enter this one-time setup code", "code", s.setupCode)
+		s.setupOpen = true
+		o.Log.Warn("admin page: no password yet; open the page now and choose one")
 	}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /{$}", s.home)
@@ -178,21 +171,15 @@ func (s *server) live(r *http.Request) bool {
 	return len(s.Gate.UserNames()) > 0 && s.sessions.valid(r)
 }
 
-func (s *server) pendingSetup() string {
+func (s *server) pendingSetup() bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	return s.setupCode
+	return s.setupOpen
 }
 
 func (s *server) setup(w http.ResponseWriter, r *http.Request) {
-	code := s.pendingSetup()
-	if code == "" {
+	if !s.pendingSetup() {
 		http.Redirect(w, r, "/", http.StatusSeeOther)
-		return
-	}
-	given := strings.ToUpper(strings.TrimSpace(r.PostFormValue("code")))
-	if subtle.ConstantTimeCompare([]byte(given), []byte(code)) != 1 {
-		s.show(w, r, page{Error: "The setup code is wrong. It is in the log of the bridge."})
 		return
 	}
 	if pw := r.PostFormValue("password"); pw != r.PostFormValue("again") {
@@ -203,14 +190,14 @@ func (s *server) setup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.mu.Lock()
-	s.setupCode = ""
+	s.setupOpen = false
 	s.mu.Unlock()
 	s.Log.Info("admin page: password set")
 	s.startSession(w, r)
 }
 
 func (s *server) login(w http.ResponseWriter, r *http.Request) {
-	if s.pendingSetup() != "" {
+	if s.pendingSetup() {
 		http.Redirect(w, r, "/", http.StatusSeeOther)
 		return
 	}

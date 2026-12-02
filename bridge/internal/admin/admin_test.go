@@ -91,46 +91,51 @@ func (r *rig) do(method, path string, form url.Values) *httptest.ResponseRecorde
 	return w
 }
 
-func (r *rig) setupCode() string {
-	m := regexp.MustCompile(`code=([A-Z2-7]{24})`).FindStringSubmatch(r.log.String())
-	if m == nil {
-		r.t.Fatal("no setup code in the log")
-	}
-	return m[1]
-}
-
 func signedIn(t *testing.T) *rig {
 	r := newRig(t)
-	w := r.do("POST", "/setup", url.Values{"code": {r.setupCode()}, "password": {password}, "again": {password}})
+	w := r.do("POST", "/setup", url.Values{"password": {password}, "again": {password}})
 	if w.Code != http.StatusSeeOther || r.cookie == nil {
 		t.Fatalf("setup: %d %s", w.Code, w.Body)
 	}
 	return r
 }
 
-func TestSetupNeedsTheCodeFromTheLogAndWorksOnce(t *testing.T) {
+func TestSetupWorksOnce(t *testing.T) {
 	r := newRig(t)
 	for name, form := range map[string]url.Values{
-		"wrong code": {"code": {"AAAA"}, "password": {password}, "again": {password}},
-		"no code":    {"password": {password}, "again": {password}},
-		"short":      {"code": {r.setupCode()}, "password": {"short"}, "again": {"short"}},
-		"mismatch":   {"code": {r.setupCode()}, "password": {password}, "again": {password + "x"}},
+		"short":    {"password": {"short"}, "again": {"short"}},
+		"mismatch": {"password": {password}, "again": {password + "x"}},
 	} {
 		if w := r.do("POST", "/setup", form); w.Code != http.StatusUnprocessableEntity || r.cookie != nil {
 			t.Fatalf("%s: %d", name, w.Code)
 		}
 	}
-	code := r.setupCode()
-	if w := r.do("POST", "/setup", url.Values{"code": {code}, "password": {password}, "again": {password}}); w.Code != http.StatusSeeOther || r.cookie == nil {
+	r.header = http.Header{"Sec-Fetch-Site": {"cross-site"}}
+	if w := r.do("POST", "/setup", url.Values{"password": {password}, "again": {password}}); w.Code != http.StatusForbidden {
+		t.Fatalf("setup from another site: %d", w.Code)
+	}
+	r.header = nil
+	if w := r.do("POST", "/setup", url.Values{"password": {password}, "again": {password}}); w.Code != http.StatusSeeOther || r.cookie == nil {
 		t.Fatalf("setup: %d", w.Code)
 	}
 	r.cookie = nil
-	r.do("POST", "/setup", url.Values{"code": {code}, "password": {"another-passphrase"}, "again": {"another-passphrase"}})
+	r.do("POST", "/setup", url.Values{"password": {"another-passphrase"}, "again": {"another-passphrase"}})
 	if r.cookie != nil {
 		t.Fatal("setup worked twice")
 	}
 	if w := r.do("POST", "/login", url.Values{"admin_password": {password}}); w.Code != http.StatusSeeOther || r.cookie == nil {
 		t.Fatalf("login: %d", w.Code)
+	}
+}
+
+func TestRemovedAccountDoesNotReopenSetupWhileRunning(t *testing.T) {
+	r := signedIn(t)
+	if err := auth.RemoveAllUsers(filepath.Join(r.dir, "admin")); err != nil {
+		t.Fatal(err)
+	}
+	r.cookie = nil
+	if r.do("POST", "/setup", url.Values{"password": {password}, "again": {password}}); r.cookie != nil {
+		t.Fatal("setup reopened")
 	}
 }
 
@@ -422,7 +427,7 @@ func TestEveryFixedTextHasDutch(t *testing.T) {
 	}
 	r := newRig(t)
 	r.header = http.Header{"Accept-Language": {"nl-NL,nl;q=0.9"}}
-	if body := r.do("GET", "/", nil).Body.String(); !strings.Contains(body, "Instelcode") || !strings.Contains(body, `lang="nl"`) {
+	if body := r.do("GET", "/", nil).Body.String(); !strings.Contains(body, "Kies het wachtwoord van deze pagina.") || !strings.Contains(body, `lang="nl"`) {
 		t.Fatal("not Dutch")
 	}
 }

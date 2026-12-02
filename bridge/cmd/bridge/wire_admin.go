@@ -102,7 +102,7 @@ func adminServer(ctx context.Context, cfg config.Config, token string, d deps, s
 	}, nil
 }
 
-const adminUsage = "usage:\n  bridge admin reset   forget the password of the admin page; restart the bridge for a new setup code"
+const adminUsage = "usage:\n  bridge admin reset   forget the password of the admin page; restart the bridge and choose a new one at once"
 
 // runAdminCommand implements `bridge admin reset`, the way back in after a forgotten admin password.
 func runAdminCommand(dataDir string, args []string, out io.Writer) error {
@@ -112,6 +112,6 @@ func runAdminCommand(dataDir string, args []string, out io.Writer) error {
 	if err := auth.RemoveAllUsers(adminDir(dataDir)); err != nil {
 		return fmt.Errorf("admin reset: %w", err)
 	}
-	_, err := fmt.Fprintln(out, "admin password removed; restart the bridge and read the new setup code in its log")
+	_, err := fmt.Fprintln(out, "admin password removed; restart the bridge, then open the page at once and choose a new password")
 	return err
 }

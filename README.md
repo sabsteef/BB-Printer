@@ -233,14 +233,16 @@ services:
 docker compose up -d bridge
 ```
 
-1. Read the one-time setup code and the fingerprint of the certificate in the log:
+1. Read the fingerprint of the certificate in the log:
 
    ```bash
    docker compose logs bridge | grep "admin page"
    ```
 
 2. Open `https://<server-lan-ip>:8443`. The browser warns about the certificate, because the bridge made it itself. Compare the SHA-256 fingerprint with the one in the log before you continue.
-3. Enter the setup code and choose a password for this page. It is separate from the accounts of the app.
+3. Choose a password for this page. It is separate from the accounts of the app.
+
+> **Warning:** until there is a password, anyone on your home network can open the page and choose it. Do this right after starting the bridge, also after `admin reset`.
 
 Switches set on this page win over `BRIDGE_PRINT_START`, `BRIDGE_CALIBRATION` and `BRIDGE_SLICER_DIR` while the page is on, and apply after a restart of the bridge. The page refuses a restart while a print is running.
 

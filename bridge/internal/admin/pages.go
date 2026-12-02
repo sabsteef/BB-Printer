@@ -68,7 +68,7 @@ func done(w http.ResponseWriter, r *http.Request, what string) {
 
 // show renders the page. p carries what the request produced; the rest is filled in for a signed-in viewer only.
 func (s *server) show(w http.ResponseWriter, r *http.Request, p page) {
-	p.Lang, p.Setup = language(r), s.pendingSetup() != ""
+	p.Lang, p.Setup = language(r), s.pendingSetup()
 	p.In = !p.Setup && s.live(r)
 	if p.In {
 		s.fill(&p)

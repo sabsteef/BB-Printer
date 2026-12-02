@@ -19,9 +19,8 @@
 {{if .Setup}}
 <section>
   <h2>{{t "Set up"}}</h2>
-  <p>{{t "Choose the password of this page. The setup code is in the log of the bridge:"}} <code>docker compose logs bridge</code></p>
+  <p>{{t "Choose the password of this page."}}</p>
   <form method="post" action="/setup">
-    <label>{{t "Setup code"}}<input name="code" required autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
     <label>{{t "Password (at least 12 characters)"}}<input type="password" name="password" required minlength="12" autocomplete="new-password"></label>
     <label>{{t "Password again"}}<input type="password" name="again" required minlength="12" autocomplete="new-password"></label>
     <button>{{t "Set up"}}</button>

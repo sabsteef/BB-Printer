@@ -30,7 +30,7 @@ func wireOptionsService(cfg config.Config, d deps) api.OptionsService {
 	}
 	printer.EnableCalibration(cfg.Calibration)
 	if cfg.Calibration && d.log != nil {
-		d.log.Warn("calibration is ENABLED (BRIDGE_CALIBRATION=1); command bits are not verified live")
+		d.log.Warn("calibration is ENABLED (BRIDGE_CALIBRATION or the admin page); command bits are not verified live")
 	}
 	return printerOptions{manager: d.manager, calibration: cfg.Calibration}
 }

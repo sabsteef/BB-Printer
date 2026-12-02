@@ -42,6 +42,8 @@ type Config struct {
 	Calibration bool
 	// SlicerDir is the job volume shared with the slicer container (BRIDGE_SLICER_DIR); empty disables slicing.
 	SlicerDir string
+	// AdminListen is the address of the management page (BRIDGE_ADMIN_LISTEN); empty turns it off.
+	AdminListen string
 }
 
 func FromEnv(getenv func(string) string) (Config, error) {
@@ -54,6 +56,7 @@ func FromEnv(getenv func(string) string) (Config, error) {
 		PrintStart:  getenv("BRIDGE_PRINT_START") == "1",
 		Calibration: getenv("BRIDGE_CALIBRATION") == "1",
 		SlicerDir:   getenv("BRIDGE_SLICER_DIR"),
+		AdminListen: getenv("BRIDGE_ADMIN_LISTEN"),
 	}
 	if cfg.Token != "" && len(cfg.Token) < minTokenLength {
 		return Config{}, fmt.Errorf("BRIDGE_TOKEN must be at least %d characters", minTokenLength)

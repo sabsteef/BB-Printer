@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="{{.Lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BB-Printer</title>
+<link rel="stylesheet" href="/style.css">
+<script src="/copy.js" defer></script>
+</head>
+<body>
+<header>
+  <h1>BB-Printer <span>{{t "bridge"}}</span></h1>
+  {{if .In}}<form method="post" action="/logout"><button class="quiet">{{t "Sign out"}}</button></form>{{end}}
+</header>
+<main>
+{{if .Error}}<p class="note bad" role="alert">{{t .Error}}</p>{{end}}
+{{if .Notice}}<p class="note good" role="status">{{t .Notice}}</p>{{end}}
+
+{{if .Setup}}
+<section>
+  <h2>{{t "Set up"}}</h2>
+  <p>{{t "Choose the password of this page. The setup code is in the log of the bridge:"}} <code>docker compose logs bridge</code></p>
+  <form method="post" action="/setup">
+    <label>{{t "Setup code"}}<input name="code" required autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+    <label>{{t "Password (at least 12 characters)"}}<input type="password" name="password" required minlength="12" autocomplete="new-password"></label>
+    <label>{{t "Password again"}}<input type="password" name="again" required minlength="12" autocomplete="new-password"></label>
+    <button>{{t "Set up"}}</button>
+  </form>
+</section>
+{{else if not .In}}
+<section>
+  <h2>{{t "Sign in"}}</h2>
+  <form method="post" action="/login">
+    <label>{{t "Admin password"}}<input type="password" name="admin_password" required autocomplete="current-password"></label>
+    <button>{{t "Sign in"}}</button>
+  </form>
+</section>
+{{else}}
+{{if .RestartNeeded}}
+<section class="call">
+  <p>{{t "Changes are waiting for a restart."}}</p>
+  <form method="post" action="/restart"><button {{if .Busy}}disabled{{end}}>{{t "Restart the bridge"}}</button></form>
+  {{if .Busy}}<p class="hint">{{t "A print is running. Wait until it is finished."}}</p>{{end}}
+</section>
+{{end}}
+
+<section>
+  <h2>{{t "Pair a device"}}</h2>
+  {{if .Code}}
+  <label>{{t "Pairing code"}}<textarea id="code" readonly rows="5">{{.Code}}</textarea></label>
+  <button type="button" data-copy="code" data-done="{{t "Copied"}}">{{t "Copy"}}</button>
+  <p class="hint">{{t "Treat this code like a password. Anyone who has it can see the printer, camera, files and history."}}</p>
+  {{else if .URL}}
+  <p>{{t "Paste the code in the app on the new device, then sign in with an account to control the printer."}}</p>
+  <form method="post" action="/pairing/code">
+    <label>{{t "Admin password"}}<input type="password" name="admin_password" required autocomplete="current-password"></label>
+    <button>{{t "Show the pairing code"}}</button>
+  </form>
+  {{end}}
+  <details {{if not .URL}}open{{end}}>
+    <summary>{{t "Address and Cloudflare"}}</summary>
+    <form method="post" action="/pairing/settings">
+      <label>{{t "Address of the bridge for the app"}}<input type="url" name="url" required value="{{.URL}}" placeholder="https://printer.example.com"></label>
+      <p class="hint">{{if .AccessSet}}{{t "A Cloudflare service token is stored. Leave the fields empty to keep it."}}{{else}}{{t "Only needed when the address is behind Cloudflare Access."}}{{end}}</p>
+      <label>{{t "Client ID"}}<input name="access_id" autocomplete="off" spellcheck="false"></label>
+      <label>{{t "Client secret"}}<input type="password" name="access_secret" autocomplete="off"></label>
+      {{if .AccessSet}}<label class="check"><input type="checkbox" name="access_drop"> {{t "Remove the stored service token"}}</label>{{end}}
+      <label>{{t "Admin password"}}<input type="password" name="admin_password" required autocomplete="current-password"></label>
+      <button>{{t "Save"}}</button>
+    </form>
+  </details>
+</section>
+
+<section>
+  <h2>{{t "Accounts"}}</h2>
+  <p class="hint">{{t "An account signs in on the app to control the printer."}}</p>
+  <ul class="rows">
+  {{range .Users}}<li><details><summary>{{.}}</summary>
+    <form method="post" action="/users/password">
+      <input type="hidden" name="name" value="{{.}}">
+      <label>{{t "New password"}}<input type="password" name="password" required minlength="12" autocomplete="new-password"></label>
+      <label class="check"><input type="checkbox" name="revoke"> {{t "Sign out the devices of this account"}}</label>
+      <button>{{t "Change password"}}</button>
+    </form></details></li>
+  {{else}}<li>{{t "No accounts yet."}}</li>{{end}}
+  </ul>
+  <details {{if not .Users}}open{{end}}>
+    <summary>{{t "Add an account"}}</summary>
+    <form method="post" action="/users/add">
+      <label>{{t "Name"}}<input name="name" required minlength="3" maxlength="32" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+      <label>{{t "Password (at least 12 characters)"}}<input type="password" name="password" required minlength="12" autocomplete="new-password"></label>
+      <button>{{t "Add"}}</button>
+    </form>
+  </details>
+</section>
+
+<section>
+  <h2>{{t "Devices"}}</h2>
+  <ul class="rows">
+  {{range .Devices}}<li class="row"><div><strong>{{.Name}}</strong><small>{{.User}} · {{t "last seen"}} {{.LastSeen}}</small></div>
+    <form method="post" action="/devices/revoke"><input type="hidden" name="id" value="{{.ID}}"><button class="danger" aria-label="{{t "Revoke"}} {{.Name}}">{{t "Revoke"}}</button></form></li>
+  {{else}}<li>{{t "No devices have signed in."}}</li>{{end}}
+  </ul>
+</section>
+
+<section>
+  <h2>{{t "Functions"}}</h2>
+  <form method="post" action="/switches">
+    {{range .Switches}}<label class="check"><input type="checkbox" name="{{.Name}}" {{if .On}}checked{{end}}> <span>{{t .Title}}<small>{{t .Detail}}</small></span></label>{{end}}
+    <button>{{t "Save"}}</button>
+  </form>
+</section>
+
+<section>
+  <h2>{{t "Security"}}</h2>
+  <details>
+    <summary>{{t "Change the admin password"}}</summary>
+    <form method="post" action="/password">
+      <label>{{t "Admin password"}}<input type="password" name="admin_password" required autocomplete="current-password"></label>
+      <label>{{t "New password"}}<input type="password" name="password" required minlength="12" autocomplete="new-password"></label>
+      <label>{{t "Password again"}}<input type="password" name="again" required minlength="12" autocomplete="new-password"></label>
+      <button>{{t "Change password"}}</button>
+    </form>
+  </details>
+  {{if .CanRotate}}<details>
+    <summary>{{t "Replace the bridge token"}}</summary>
+    <p>{{t "Use this when a pairing code has leaked. Every device, also yours, must pair again. The bridge restarts. Replace the Cloudflare service token at Cloudflare too; it is in the same code."}}</p>
+    <form method="post" action="/token/rotate">
+      <label>{{t "Admin password"}}<input type="password" name="admin_password" required autocomplete="current-password"></label>
+      <button class="danger" {{if .Busy}}disabled{{end}}>{{t "Replace and restart"}}</button>
+    </form>
+    {{if .Busy}}<p class="hint">{{t "A print is running. Wait until it is finished."}}</p>{{end}}
+  </details>{{end}}
+  <p class="hint">{{t "The printer itself is set up in the app: Settings, Printer connection."}}</p>
+</section>
+{{end}}
+</main>
+</body>
+</html>

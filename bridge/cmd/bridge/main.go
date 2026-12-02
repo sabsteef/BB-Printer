@@ -46,6 +46,9 @@ func run(log *slog.Logger, args []string) error {
 	if len(args) > 0 && (args[0] == "user" || args[0] == "device") {
 		return runAccountCommand(cfg.DataDir, args, os.Stdout)
 	}
+	if len(args) > 0 && args[0] == "admin" {
+		return runAdminCommand(cfg.DataDir, args, os.Stdout)
+	}
 	token, created, err := config.Token(cfg.DataDir, cfg.Token)
 	if err != nil {
 		return err
@@ -97,11 +100,14 @@ func run(log *slog.Logger, args []string) error {
 		probe.Run(ctx, cfg.DataDir, p, pins, os.Stdout, log)
 		return nil
 	default:
-		return fmt.Errorf("unknown command %q (use serve, token, pair, probe, user or device)", cmd)
+		return fmt.Errorf("unknown command %q (use serve, token, pair, probe, user, device or admin)", cmd)
 	}
 }
 
 func serve(ctx context.Context, cfg config.Config, token string, pins *tlspin.Store, log *slog.Logger) error {
+	adminSettings, cfg := loadAdminSettings(cfg, log)
+	ctx, restart := context.WithCancel(ctx)
+	defer restart()
 	store := printer.NewStore()
 	tokens, err := liveactivity.OpenStore(cfg.DataDir, log)
 	if err != nil {
@@ -152,6 +158,7 @@ func serve(ctx context.Context, cfg config.Config, token string, pins *tlspin.St
 	}
 	errCh := make(chan error, 1)
 	go func() { errCh <- srv.ListenAndServe() }()
+	defer startAdmin(ctx, cfg, token, d, adminSettings, restart)()
 	log.Info("bridge listening", "addr", cfg.Listen, "login_methods", authSvc.LoginMethods())
 
 	select {

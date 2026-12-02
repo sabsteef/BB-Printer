@@ -9,6 +9,7 @@ services:
       BRIDGE_GO2RTC_URL: http://go2rtc:1984
       BRIDGE_CAMERA_RELAY_ADDR: bridge:8554
       # BRIDGE_PRINT_START: "1"   # TEMPORARY operator switch: allow starting prints (default off); to be replaced by an app setting
+      # BRIDGE_ADMIN_LISTEN: ":8443"   # management page; also publish the port, on the LAN only (README, The management page)
       # Optional SSO (Cloudflare Access + Authentik). The first four together or none; the app then offers SSO login.
       # BRIDGE_SSO_TEAM_DOMAIN: <team>.cloudflareaccess.com
       # BRIDGE_SSO_AUD: <audience tag of the dedicated SSO Access application>

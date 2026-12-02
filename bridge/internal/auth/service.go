@@ -132,8 +132,18 @@ func (s *Service) LoginMethods() []string {
 
 // Login checks a local account and registers the calling device.
 func (s *Service) Login(ctx context.Context, username, password, deviceName string) (Credential, error) {
+	name, err := s.CheckPassword(ctx, username, password)
+	if err != nil {
+		return Credential{}, err
+	}
+	return s.register(ctx, deviceName, MethodPassword, name)
+}
+
+// CheckPassword verifies a local account under the login rate limit and lockout, and returns its name.
+// It registers nothing.
+func (s *Service) CheckPassword(ctx context.Context, username, password string) (string, error) {
 	if !s.loginWin.allow(ClientKeyFromContext(ctx)) {
-		return Credential{}, ErrRateLimited
+		return "", ErrRateLimited
 	}
 	name := normalizeName(username)
 	key := name
@@ -147,11 +157,11 @@ func (s *Service) Login(ctx context.Context, username, password, deviceName stri
 		fp = usr.Hash
 	}
 	if remaining, locked := s.lock.check(key, fp); locked {
-		return Credential{}, &LockedError{RetryAfter: remaining}
+		return "", &LockedError{RetryAfter: remaining}
 	}
 	ok, err := s.verifyAccount(ctx, usr, known, password)
 	if err != nil {
-		return Credential{}, err
+		return "", err
 	}
 	if !ok {
 		logUser := "(unknown)"
@@ -161,12 +171,12 @@ func (s *Service) Login(ctx context.Context, username, password, deviceName stri
 		s.emit(ctx, Event{Kind: EventLoginFailed, User: logUser, Method: MethodPassword})
 		if d, locked := s.lock.fail(key, fp); locked {
 			s.emit(ctx, Event{Kind: EventLockout, User: logUser, Method: MethodPassword, LockedFor: d})
-			return Credential{}, &LockedError{RetryAfter: d}
+			return "", &LockedError{RetryAfter: d}
 		}
-		return Credential{}, ErrInvalidCredentials
+		return "", ErrInvalidCredentials
 	}
 	s.lock.success(key)
-	return s.register(ctx, deviceName, MethodPassword, usr.Name)
+	return usr.Name, nil
 }
 
 // verifyAccount always spends one hash computation, so unknown names cost the same as wrong passwords.

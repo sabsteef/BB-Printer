@@ -122,7 +122,7 @@ func (s *Service) ChangePassword(ctx context.Context, token, current, next strin
 		return ErrInvalidCredentials
 	}
 	s.lock.success(key)
-	if err := s.setPassword(ctx, usr.Name, next); err != nil {
+	if err := s.hashing(ctx, func() error { return s.users.SetPassword(usr.Name, next) }); err != nil {
 		return err
 	}
 	s.emit(ctx, Event{Kind: EventPasswordChanged, User: usr.Name, Method: MethodPassword, DeviceID: dev.ID, DeviceName: dev.Name})
@@ -130,17 +130,6 @@ func (s *Service) ChangePassword(ctx context.Context, token, current, next strin
 		return s.revokeOtherDevices(ctx, usr.Name, dev.ID)
 	}
 	return nil
-}
-
-// setPassword hashes under the same single-slot semaphore as verification (CPU cap).
-func (s *Service) setPassword(ctx context.Context, name, password string) error {
-	select {
-	case s.hashSem <- struct{}{}:
-		defer func() { <-s.hashSem }()
-	case <-ctx.Done():
-		return ctx.Err()
-	}
-	return s.users.SetPassword(name, password)
 }
 
 func (s *Service) revokeOtherDevices(ctx context.Context, user, keepID string) error {

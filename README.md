@@ -101,6 +101,8 @@ mkdir -p data && sudo chown 65532:65532 data && sudo chmod 700 data
 docker compose up -d --build bridge go2rtc cloudflared
 ```
 
+The next two commands can also be done on [the management page](#the-management-page).
+
 Create an account for controlling the printer (asks for a password of at least 12 characters):
 
 ```bash
@@ -214,6 +216,48 @@ The app accepts `http://` only for `localhost`, names ending in `.local` and the
 
 > **Warning:** without Cloudflare Access, only the bridge token protects viewing. Over plain HTTP the bridge token, your password and the device credential cross the network unencrypted, so HTTPS is strongly recommended. Never expose the port of the bridge directly to the internet.
 
+## The management page
+
+The bridge has its own web page for accounts, devices, the pairing code and the operator switches, so that daily management needs no SSH. It is off by default and meant for the home network only. Turn it on in `docker-compose.override.yml`, with the LAN address of the server:
+
+```yaml
+services:
+  bridge:
+    environment:
+      BRIDGE_ADMIN_LISTEN: ":8443"
+    ports:
+      - "<server-lan-ip>:8443:8443"
+```
+
+```bash
+docker compose up -d bridge
+```
+
+1. Read the one-time setup code and the fingerprint of the certificate in the log:
+
+   ```bash
+   docker compose logs bridge | grep "admin page"
+   ```
+
+2. Open `https://<server-lan-ip>:8443`. The browser warns about the certificate, because the bridge made it itself. Compare the SHA-256 fingerprint with the one in the log before you continue.
+3. Enter the setup code and choose a password for this page. It is separate from the accounts of the app.
+
+Switches set on this page win over `BRIDGE_PRINT_START`, `BRIDGE_CALIBRATION` and `BRIDGE_SLICER_DIR` while the page is on, and apply after a restart of the bridge. The page refuses a restart while a print is running.
+
+Five wrong passwords lock the page for 15 minutes, up to an hour when it goes on; anyone on your network can cause that. The commands below clear it.
+
+Forgot the password:
+
+```bash
+docker compose exec -it bridge /bridge admin reset
+```
+
+```bash
+docker compose restart bridge
+```
+
+> **Warning:** never point a tunnel, a proxy or a router port at this page. It refuses requests that carry Cloudflare headers or come from a public address, but behind Docker the sender's address is not always visible, so the published port must stay on the LAN. From outside, use a VPN.
+
 ## Bridge commands
 
 Run as `docker compose exec -it bridge /bridge <command>`.
@@ -226,6 +270,7 @@ Run as `docker compose exec -it bridge /bridge <command>`.
 | `probe` | Tests the connection to the configured printer |
 | `user add\|passwd <name>`, `user list` | Manages accounts |
 | `device list`, `device revoke <id>` | Manages signed-in devices |
+| `admin reset` | Forgets the password of the management page |
 
 ## Configuration
 
@@ -242,6 +287,7 @@ Printer, notification and MakerWorld settings are made in the app and stored by 
 | `BRIDGE_PRINT_START` | off | `1` allows starting prints |
 | `BRIDGE_CALIBRATION` | off | `1` allows calibration (untested) |
 | `BRIDGE_SLICER_DIR` | empty = off | Job directory shared with the slicer |
+| `BRIDGE_ADMIN_LISTEN` | empty = off | Address of the management page |
 | `BRIDGE_SSO_*` | off | Sign in through Cloudflare Access; see `bridge/docker-compose.yml` |
 | `BRIDGE_TRUSTED_PROXIES` | empty | Proxies whose client address is believed |
 

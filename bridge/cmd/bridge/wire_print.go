@@ -38,7 +38,7 @@ func wirePrint(_ context.Context, cfg config.Config, d deps, fs api.FileService)
 	}
 	printer.EnablePrintStart(cfg.PrintStart)
 	if cfg.PrintStart {
-		d.log.Warn("print start is ENABLED (BRIDGE_PRINT_START=1), a temporary operator switch")
+		d.log.Warn("print start is ENABLED (BRIDGE_PRINT_START or the admin page)")
 	}
 	return printService{files: fs, mgr: d.manager, start: cfg.PrintStart}, nil
 }

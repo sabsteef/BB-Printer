@@ -64,15 +64,26 @@ func Token(dataDir, envToken string) (token string, created bool, err error) {
 	if !errors.Is(err, os.ErrNotExist) {
 		return "", false, fmt.Errorf("read token: %w", err)
 	}
+	t, err := newToken(dataDir)
+	return t, err == nil, err
+}
+
+// RotateToken replaces the stored API token; the running process keeps the old one until it restarts.
+func RotateToken(dataDir string) error {
+	_, err := newToken(dataDir)
+	return err
+}
+
+func newToken(dataDir string) (string, error) {
 	buf := make([]byte, 32)
 	if _, err := rand.Read(buf); err != nil {
-		return "", false, fmt.Errorf("generate token: %w", err)
+		return "", fmt.Errorf("generate token: %w", err)
 	}
 	t := hex.EncodeToString(buf)
 	if err := WriteSecretFile(dataDir, tokenFile, []byte(t+"\n")); err != nil {
-		return "", false, err
+		return "", err
 	}
-	return t, true, nil
+	return t, nil
 }
 
 // WriteSecretFile atomically replaces name in dir with a 0600 file.

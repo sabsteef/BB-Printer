@@ -260,6 +260,20 @@ docker compose restart bridge
 
 > **Warning:** never point a tunnel, a proxy or a router port at this page. It refuses requests that carry Cloudflare headers or come from a public address, but behind Docker the sender's address is not always visible, so the published port must stay on the LAN. From outside, use a VPN.
 
+## Updating
+
+Get the new version from git and build it. Do this when no print is running, because the bridge restarts. In `bridge/`:
+
+```bash
+git pull
+```
+
+```bash
+docker compose up -d --build bridge
+```
+
+If you use the slicer, build and start it before the bridge: `docker compose up -d --build slicer`. Your settings in `data/`, `.env` and `docker-compose.override.yml` stay as they are.
+
 ## Bridge commands
 
 Run as `docker compose exec -it bridge /bridge <command>`.

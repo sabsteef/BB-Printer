@@ -23,9 +23,10 @@ func TestPublicResumeRefusedWhileNonAMSPrintErrorActive(t *testing.T) {
 
 func TestPublicResumeStillWorks(t *testing.T) {
 	cases := map[string]map[string]any{
-		"user pause":      h2dState("PAUSE", nil),
-		"print_error 0":   h2dState("PAUSE", func(pr map[string]any) { pr["print_error"] = float64(0) }),
-		"AMS print_error": h2dState("PAUSE", func(pr map[string]any) { pr["print_error"] = float64(0x0700_8011) }),
+		"user pause":         h2dState("PAUSE", nil),
+		"print_error 0":      h2dState("PAUSE", func(pr map[string]any) { pr["print_error"] = float64(0) }),
+		"AMS print_error":    h2dState("PAUSE", func(pr map[string]any) { pr["print_error"] = float64(0x0700_8011) }),
+		"camera print_error": h2dState("PAUSE", func(pr map[string]any) { pr["print_error"] = float64(0x0C00_800E) }),
 	}
 	for name, st := range cases {
 		c, pub, _ := freshClient(t, st)

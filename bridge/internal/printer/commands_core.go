@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"strconv"
+	"strings"
 
 	"lanbridge/internal/hms"
 )
@@ -95,12 +96,16 @@ func preResume(state map[string]any) error {
 // ReasonErrorRequiresStop is the reason a resume is refused while a print_error whose policy is stop-only is active.
 const ReasonErrorRequiresStop = "error_requires_stop"
 
-// preResumeError applies the HMS stop-only policy to the plain resume: a non-AMS print_error (thermal, heater,
-// motion, unknown) may only be stopped, exactly as hms_resume would be refused for it. AMS print_errors keep
-// their resume path.
+// xcamModule is the HMS module of the camera (AI) detections: nozzle clog, spaghetti, first layer. The printer pauses
+// for them so a person can look; its own screen offers resume, so the plain resume does too.
+const xcamModule = "0C"
+
+// preResumeError applies the HMS stop-only policy to the plain resume: a print_error of a thermal, heater, motion or
+// unknown module may only be stopped, exactly as hms_resume would be refused for it. AMS and camera print_errors
+// keep their resume path.
 func preResumeError(state map[string]any) error {
 	for _, m := range activeMessages(state) {
-		if m.Kind == hms.KindPrintError && !isAMSModule(m) {
+		if m.Kind == hms.KindPrintError && !isAMSModule(m) && !strings.HasPrefix(m.Code, xcamModule) {
 			return Precondition(ReasonErrorRequiresStop)
 		}
 	}

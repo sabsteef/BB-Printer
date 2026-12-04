@@ -8,14 +8,15 @@ func TestVisibleLeavesOutMutedCodesUntilThePrinterPauses(t *testing.T) {
 		return map[string]any{"print": map[string]any{"gcode_state": gcode, "hms": []any{
 			map[string]any{"attr": float64(0x07012000), "code": float64(0x00020025)},
 			map[string]any{"attr": float64(0x07012000), "code": float64(0x00020024)},
+			map[string]any{"attr": float64(0x0C000300), "code": float64(0x0002000E)},
 		}}}
 	}
-	for gcode, want := range map[string]int{"IDLE": 1, "RUNNING": 1, "PREPARE": 1, "FAILED": 1, "PAUSE": 2} {
+	for gcode, want := range map[string]int{"IDLE": 1, "RUNNING": 1, "PREPARE": 1, "FAILED": 1, "PAUSE": 3} {
 		if got := Visible(state(gcode), none); len(got) != want {
 			t.Errorf("%s: %+v, want %d", gcode, got, want)
 		}
 	}
-	if got := FromReport(state("IDLE"), none); len(got) != 2 {
+	if got := FromReport(state("IDLE"), none); len(got) != 3 {
 		t.Errorf("FromReport must stay complete: %+v", got)
 	}
 }

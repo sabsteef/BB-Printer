@@ -18,7 +18,26 @@ func TestVisibleLeavesOutMutedCodesUntilThePrinterPauses(t *testing.T) {
 	if got := FromReport(state("IDLE"), none); len(got) != 2 {
 		t.Errorf("FromReport must stay complete: %+v", got)
 	}
-	if !Muted("0701200000020025") || Muted("0701200000020024") {
-		t.Error("only the one code is muted")
+}
+
+// The 24 feed resistance codes of the H2D text package, and look-alikes that must stay visible.
+func TestMutedCoversEveryFeedResistanceCodeOnly(t *testing.T) {
+	for _, unit := range []string{"00", "01", "02", "03"} {
+		for _, slot := range []string{"20", "21", "22", "23"} {
+			if code := "07" + unit + slot + "0000020025"; !Muted(code) {
+				t.Errorf("%s not muted", code)
+			}
+		}
+	}
+	for _, unit := range []string{"00", "01", "02", "03", "04", "05", "06", "07"} {
+		if code := "18" + unit + "200000020025"; !Muted(code) {
+			t.Errorf("%s not muted", code)
+		}
+	}
+	for _, code := range []string{"0701200000020024", "0701200000020026", "0704200000020025", "0701240000020025",
+		"1800210000020025", "1808200000020025", "0501200000020025", "0701200000010025", "0701200100020025", "07012000000200250", ""} {
+		if Muted(code) {
+			t.Errorf("%q muted", code)
+		}
 	}
 }

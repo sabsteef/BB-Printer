@@ -329,6 +329,9 @@ struct AMSScene<Wrap: View>: View {
                 slotCaption(ref: AMSSlotRef(amsID: unit.id, slot: pair.0.id), spool: pair.0, rect: pair.1, frame: frame,
                             label: AMSVisual.slotLabel(unit: unit, slot: pair.0.id))
             }
+            ForEach(Array(zip(unit.slots, frame.spools).enumerated()), id: \.offset) { _, pair in
+                if selectedSlot == AMSSlotRef(amsID: unit.id, slot: pair.0.id) { selectionRing(pair.1, frame) }
+            }
             at(frame.pill) { pill(unit) }
         }
         .accessibilityHidden(true)
@@ -342,6 +345,7 @@ struct AMSScene<Wrap: View>: View {
                 slotView(ref: AMSSlotRef(amsID: spool.id, slot: 0), spool: spool, rect: rect, frame: frame)
                 frontPanel(frame)
                 slotCaption(ref: AMSSlotRef(amsID: spool.id, slot: 0), spool: spool, rect: rect, frame: frame, label: String(localized: "Ext"))
+                if selectedSlot == AMSSlotRef(amsID: spool.id, slot: 0) { selectionRing(rect, frame) }
             }
         }
         .accessibilityHidden(true)
@@ -398,12 +402,13 @@ struct AMSScene<Wrap: View>: View {
                     .position(x: rect.midX, y: AMSSceneLayout.labelTop + (isSolo ? 22 : 17))
             }
             at(rect) { AMSSpoolArt(spool: spool, isActive: active) }
-            if selectedSlot == ref { selectionRing(rect.insetBy(dx: -3, dy: -3)) }
         }
     }
 
-    private func selectionRing(_ rect: CGRect) -> some View {
-        at(rect) { RoundedRectangle(cornerRadius: 8).strokeBorder(AMSScenePalette.teal, lineWidth: 2.5) }
+    /// Ring around the whole column of the selected slot, spool and label, drawn over the lid and the front.
+    private func selectionRing(_ rect: CGRect, _ frame: AMSSceneLayout.UnitFrame) -> some View {
+        let column = CGRect(x: rect.minX - 2, y: rect.minY - 4, width: rect.width + 4, height: frame.housing.maxY - 3 - (rect.minY - 4))
+        return at(column) { RoundedRectangle(cornerRadius: 10).strokeBorder(AMSScenePalette.teal, lineWidth: 2.5) }
     }
 
     private func pill(_ unit: AMSStatus.Unit) -> some View {

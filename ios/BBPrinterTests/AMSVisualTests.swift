@@ -161,7 +161,8 @@ import Testing
                             if !large { Text("Meer").font(Typography.cardTitle).foregroundStyle(.tint) }
                         }
                         AMSScene(ams: solo ? status.ams.only(unitID: status.ams.units[0].id) : status.ams, activeTray: status.activeTray,
-                                 extruders: status.extruders, nozzleDiameter: status.nozzleDiameter, isLarge: large, isSolo: solo) { _, content in content }
+                                 extruders: status.extruders, nozzleDiameter: status.nozzleDiameter, isLarge: large, isSolo: solo,
+                                 selectedSlot: solo ? AMSSlotRef(amsID: status.ams.units[0].id, slot: 1) : nil) { _, content in content }
                         if large {
                             HStack {
                                 Label("Drogen", systemImage: "sun.max").buttonStyleLike()

@@ -38,7 +38,7 @@ targets:
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
         TARGETED_DEVICE_FAMILY: "1,2"
         # Keep in step with the widget extension below; sideloading tools need both.
-        MARKETING_VERSION: "1.0.1"
+        MARKETING_VERSION: "1.1.0"
         CURRENT_PROJECT_VERSION: "1"
       configs:
         Debug:
@@ -77,7 +77,7 @@ targets:
         INFOPLIST_KEY_NSSupportsLiveActivities: YES
         SKIP_INSTALL: YES
         CURRENT_PROJECT_VERSION: "1"
-        MARKETING_VERSION: "1.0.1"
+        MARKETING_VERSION: "1.1.0"
         TARGETED_DEVICE_FAMILY: "1,2"
     info:
       path: BBPrinterWidgets/Info.plist

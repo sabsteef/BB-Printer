@@ -1,9 +1,10 @@
 import SwiftUI
 
 /// Identifies a slot: AMS unit id (or 254/255 for external) and slot id.
-struct AMSSlotRef: Hashable {
+struct AMSSlotRef: Hashable, Identifiable {
     let amsID: Int
     let slot: Int
+    var id: Self { self }
 }
 
 /// What a tap on the illustration hits.

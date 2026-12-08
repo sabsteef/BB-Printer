@@ -35,6 +35,10 @@ final class AMSControlModel {
         return await run(success: String(localized: "Drying started.")) { try await $0.send(action) }
     }
 
+    func setSlot(_ action: AMSAction.SlotSet) async -> Bool {
+        await run(success: String(localized: "Spool setting sent.")) { try await $0.send(action) }
+    }
+
     func stopDrying(amsID: Int) async {
         await run(success: String(localized: "Drying stopped.")) { try await $0.send(AMSAction.DryStop(amsID: amsID)) }
     }

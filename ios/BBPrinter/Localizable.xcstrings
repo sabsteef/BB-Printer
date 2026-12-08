@@ -302,6 +302,16 @@
         }
       }
     },
+    "%lld degrees Celsius": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld graden Celsius"
+          }
+        }
+      }
+    },
     "%lld downloads": {
       "localizations": {
         "nl": {
@@ -1092,6 +1102,16 @@
         }
       }
     },
+    "At most %lld° for %@, with at most %lld° between lowest and highest.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maximaal %lld° voor %@, met maximaal %lld° tussen laagste en hoogste."
+          }
+        }
+      }
+    },
     "Authenticator code": {
       "localizations": {
         "nl": {
@@ -1853,6 +1873,16 @@
       },
       "extractionState": "manual"
     },
+    "Colour": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kleur"
+          }
+        }
+      }
+    },
     "Colour %lld: left nozzle (%@)": {
       "localizations": {
         "nl": {
@@ -2489,6 +2519,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tijdens een print kan de temperatuur niet zo ver of onder het minimum van het filament omlaag."
+          }
+        }
+      }
+    },
+    "Edit": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bewerk"
+          }
+        }
+      }
+    },
+    "Edit spool %@": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spoel %@ bewerken"
           }
         }
       }
@@ -3172,6 +3222,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hoger"
+          }
+        }
+      }
+    },
+    "Highest": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoogste"
           }
         }
       }
@@ -3906,6 +3966,16 @@
         }
       }
     },
+    "Lowest": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laagste"
+          }
+        }
+      }
+    },
     "Ludicrous": {
       "localizations": {
         "nl": {
@@ -4062,6 +4132,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "MakerWorld-token"
+          }
+        }
+      }
+    },
+    "Material": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Materiaal"
           }
         }
       }
@@ -6204,6 +6284,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nozzletemperatuur rechts"
+          }
+        }
+      }
+    },
+    "Spool %@": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spoel %@"
+          }
+        }
+      }
+    },
+    "Spool setting sent.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spoelinstelling verstuurd."
           }
         }
       }

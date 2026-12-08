@@ -26,6 +26,8 @@ nonisolated struct AMSAvailability: Equatable, Sendable {
     let filament: Bool
     let dryStart: Bool
     let dryStop: Bool
+    /// Setting a spool without chip; the bridge refuses the spool the print is using.
+    let slotSet: Bool
 
     init(deviceTrusted: Bool, printerOnline: Bool, isBusy: Bool, jobState: PrinterStatus.JobState) {
         let base = deviceTrusted && printerOnline && !isBusy
@@ -34,5 +36,6 @@ nonisolated struct AMSAvailability: Equatable, Sendable {
         dryStart = base && !jobState.isActive
         // Stopping a dryer is a safety action on the bridge: never gated on the print state.
         dryStop = base
+        slotSet = base
     }
 }

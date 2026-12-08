@@ -9,6 +9,7 @@ struct AMSDetailView: View {
     @State private var soloRoute: AMSUnitSelection.Route?
     @State private var control: AMSControlModel
     @State private var dryingUnit: AMSStatus.Unit?
+    @State private var editingSpool: AMSSlotRef?
     @State private var pending: Operation?
     @State private var selectedUnitID: Int?
     @State private var selectedSlot: AMSSlotRef?
@@ -111,6 +112,13 @@ struct AMSDetailView: View {
         .sheet(item: $dryingUnit) { unit in
             DryingSheet(unit: unit, title: AMSNaming.title(for: unit, in: ams?.units ?? []), isBusy: control.isBusy) { filament, temp, hours in
                 await control.startDrying(amsID: unit.id, filament: filament, tempC: temp, hours: hours)
+            }
+        }
+        .sheet(item: $editingSpool) { ref in
+            SpoolSettingSheet(ref: ref, title: ams.map { AMSSpoolSelection.name(ref, in: $0) } ?? "",
+                              spool: ams.flatMap { AMSSpoolSelection.spool(ref, in: $0) }, isBusy: control.isBusy,
+                              failure: control.outcome.flatMap { if case .failed(let text) = $0 { text } else { nil } }) {
+                await control.setSlot($0)
             }
         }
         .confirmationDialog(pending?.title ?? "", isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } }),
@@ -236,37 +244,62 @@ struct AMSDetailView: View {
             .disabled(!available.dryStop)
     }
 
-    /// Drying (left); Unload and Load (right) act on the selected spool.
+    /// Drying (left); Unload and Load (right) act on the selected spool. When the labels do not fit next to each other,
+    /// the icons go first, then Drying moves above the spool buttons, then every button gets its own line, so a label is
+    /// never cut off.
     private func actionRow(_ ams: AMSStatus) -> some View {
-        let capable = ams.units.filter { DryingLimits(unit: $0).isDryingCapable && $0.id == currentUnitID(ams) }
-        return HStack(spacing: Spacing.s) {
-            if !capable.isEmpty {
-                Menu {
-                    ForEach(capable) { unit in dryingItems(unit, in: ams) }
-                } label: {
-                    Label("Drying", systemImage: "sun.max").lineLimit(1).frame(minHeight: Size.touchTarget)
-                }
-                .buttonStyle(.bordered)
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: Spacing.s) { dryingMenu(ams); Spacer(minLength: 0); spoolButtons(ams) }
+            HStack(spacing: Spacing.s) { dryingMenu(ams); Spacer(minLength: 0); spoolButtons(ams) }.labelStyle(.titleOnly)
+            VStack(alignment: .leading, spacing: Spacing.s) {
+                dryingMenu(ams)
+                HStack(spacing: Spacing.s) { spoolButtons(ams) }
             }
-            Spacer(minLength: 0)
-            let selection = visibleSelection(ams)
-            Button {
-                if let selection {
-                    pending = .unload(amsID: selection.amsID, extruder: AMSSpoolSelection.extruder(for: selection, in: ams),
-                                      title: AMSSpoolSelection.unloadTitle(selection, in: ams))
-                }
-            } label: { Label(AMSSpoolSelection.unloadLabel(selection, in: ams), systemImage: "arrow.up.to.line").lineLimit(1).minimumScaleFactor(0.8).frame(minHeight: Size.touchTarget) }
-                .buttonStyle(.bordered)
-                .disabled(!available.filament || !AMSSpoolSelection.canUnload(selection, in: ams))
-            Button {
-                if let selection, AMSSpoolSelection.canLoad(selection, in: ams) {
-                    pending = .load(amsID: selection.amsID, slotID: selection.slot, extruder: AMSSpoolSelection.extruder(for: selection, in: ams),
-                                    title: AMSSpoolSelection.loadTitle(selection, in: ams))
-                }
-            } label: { Label(AMSSpoolSelection.loadLabel(selection, in: ams), systemImage: "arrow.down.to.line").lineLimit(1).minimumScaleFactor(0.8).frame(minHeight: Size.touchTarget) }
-                .buttonStyle(.bordered)
-                .disabled(!available.filament || !AMSSpoolSelection.canLoad(selection, in: ams))
+            .labelStyle(.titleOnly)
+            VStack(alignment: .leading, spacing: Spacing.s) { dryingMenu(ams); spoolButtons(ams) }
         }
+    }
+
+    @ViewBuilder
+    private func dryingMenu(_ ams: AMSStatus) -> some View {
+        let capable = ams.units.filter { DryingLimits(unit: $0).isDryingCapable && $0.id == currentUnitID(ams) }
+        if !capable.isEmpty {
+            Menu {
+                ForEach(capable) { unit in dryingItems(unit, in: ams) }
+            } label: {
+                Label("Drying", systemImage: "sun.max").lineLimit(1).frame(minHeight: Size.touchTarget)
+            }
+            .buttonStyle(.bordered)
+        }
+    }
+
+    @ViewBuilder
+    private func spoolButtons(_ ams: AMSStatus) -> some View {
+        let selection = visibleSelection(ams)
+        if AMSSpoolSelection.canEdit(selection, in: ams) {
+            Button { control.clearOutcome(); editingSpool = selection } label: {
+                Label("Edit", systemImage: "pencil").lineLimit(1).frame(minHeight: Size.touchTarget)
+            }
+            .buttonStyle(.bordered)
+            .disabled(!available.slotSet)
+            .accessibilityLabel(Text("Edit spool \(selection.map { AMSSpoolSelection.name($0, in: ams) } ?? "")"))
+        }
+        Button {
+            if let selection {
+                pending = .unload(amsID: selection.amsID, extruder: AMSSpoolSelection.extruder(for: selection, in: ams),
+                                  title: AMSSpoolSelection.unloadTitle(selection, in: ams))
+            }
+        } label: { Label(AMSSpoolSelection.unloadLabel(selection, in: ams), systemImage: "arrow.up.to.line").lineLimit(1).frame(minHeight: Size.touchTarget) }
+            .buttonStyle(.bordered)
+            .disabled(!available.filament || !AMSSpoolSelection.canUnload(selection, in: ams))
+        Button {
+            if let selection, AMSSpoolSelection.canLoad(selection, in: ams) {
+                pending = .load(amsID: selection.amsID, slotID: selection.slot, extruder: AMSSpoolSelection.extruder(for: selection, in: ams),
+                                title: AMSSpoolSelection.loadTitle(selection, in: ams))
+            }
+        } label: { Label(AMSSpoolSelection.loadLabel(selection, in: ams), systemImage: "arrow.down.to.line").lineLimit(1).frame(minHeight: Size.touchTarget) }
+            .buttonStyle(.bordered)
+            .disabled(!available.filament || !AMSSpoolSelection.canLoad(selection, in: ams))
     }
 
     private func run(_ operation: Operation) {

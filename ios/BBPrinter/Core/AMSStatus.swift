@@ -34,6 +34,10 @@ nonisolated struct AMSStatus: Equatable, Sendable {
         var state: Int? = nil
         /// Bambu filament id of the loaded spool (`tray_info_idx`, e.g. "GFA00"); nil when empty or unknown.
         var trayInfoIdx: String? = nil
+        /// The spool carries an RFID chip (`tag_uid`/`tray_uuid` not all zeros): the printer reads its settings itself.
+        var hasTag = false
+        /// Nozzle range stored for the tray; nil when the report has none.
+        var nozzleRange: ClosedRange<Int>? = nil
 
         var isEmpty: Bool { material == nil }
     }
@@ -98,6 +102,18 @@ nonisolated struct AMSStatus: Equatable, Sendable {
                      colorHex: material == nil ? nil : json["tray_color"]?.string,
                      remainPercent: remain.flatMap { (0...100).contains($0) ? $0 : nil },
                      state: json["state"]?.int,
-                     trayInfoIdx: json["tray_info_idx"]?.string.flatMap { $0.isEmpty ? nil : $0 })
+                     trayInfoIdx: json["tray_info_idx"]?.string.flatMap { $0.isEmpty ? nil : $0 },
+                     hasTag: isTag(json["tag_uid"]?.string) || isTag(json["tray_uuid"]?.string),
+                     nozzleRange: range(json["nozzle_temp_min"]?.int, json["nozzle_temp_max"]?.int))
+    }
+
+    private static func isTag(_ value: String?) -> Bool {
+        guard let value, !value.isEmpty else { return false }
+        return value.contains { $0 != "0" }
+    }
+
+    private static func range(_ lo: Int?, _ hi: Int?) -> ClosedRange<Int>? {
+        guard let lo, let hi, lo > 0, lo <= hi else { return nil }
+        return lo...hi
     }
 }

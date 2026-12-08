@@ -39,6 +39,12 @@ nonisolated enum AMSSpoolSelection {
         return !spool.isEmpty
     }
 
+    /// Only spools without an RFID chip can be told what they hold; the printer reads chipped spools itself.
+    static func canEdit(_ selection: AMSSlotRef?, in ams: AMSStatus) -> Bool {
+        guard let selection, let spool = spool(selection, in: ams) else { return false }
+        return !spool.hasTag
+    }
+
     static func canUnload(_ selection: AMSSlotRef?, in ams: AMSStatus) -> Bool { resolve(selection, in: ams) != nil }
 
     static func loadLabel(_ selection: AMSSlotRef?, in ams: AMSStatus) -> String {

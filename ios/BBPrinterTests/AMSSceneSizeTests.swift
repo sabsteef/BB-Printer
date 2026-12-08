@@ -17,11 +17,19 @@ import Testing
         #expect(narrow.height < wide.height)
     }
 
+    /// A drawn housing (HT) fills its slot; a four-slot unit uses the housing image with its spools in the compartments.
     @Test func spoolImageFillsMostOfTheSlot() throws {
-        let l = AMSSceneLayout(width: 360, units: units(4), large: true, dual: true)
-        let slot = try #require(l.units.first?.spools.first)
-        let imageWidth = slot.height * AMSSceneLayout.spoolAspect
-        #expect(imageWidth / slot.width > 0.85)
+        let drawn = AMSSceneLayout(width: 360, units: [.init(id: 0, slotCount: 3, isHighTemp: false, side: .left),
+                                                       .init(id: 1, slotCount: 3, isHighTemp: false, side: .right)], large: true, dual: true)
+        let slot = try #require(drawn.units.first?.spools.first)
+        #expect(drawn.units.allSatisfy { !$0.usesImage })
+        #expect(slot.height * AMSSceneLayout.spoolAspect / slot.width > 0.85)
+        let ams = AMSSceneLayout(width: 360, units: units(4), large: true, dual: true)
+        let unit = try #require(ams.units.first)
+        #expect(unit.usesImage && unit.spools.count == 4)
+        #expect(abs(unit.housing.width / unit.housing.height - AMSSceneLayout.housingImageAspect) < 0.01)
+        #expect(unit.spools.allSatisfy { unit.housing.contains($0) })
+        #expect(unit.panelTop > unit.spools[0].minY && unit.panelTop < unit.housing.maxY)
     }
 
     @Test func `solo draws one unit within the width, larger than the overview`() {

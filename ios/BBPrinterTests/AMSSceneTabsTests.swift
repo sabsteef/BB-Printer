@@ -125,7 +125,8 @@ import Testing
         #expect(l.dashedX == 163)
         let ext = l.units.first { $0.id == 254 }!, unit = l.units.first { $0.id == 0 }!
         #expect(ext.housing.maxX + l.pillWidth < 163 && unit.housing.minX > 163)
-        #expect(ext.spools.count == 1 && ext.housing.height == unit.housing.height)
+        #expect(ext.spools.count == 1 && ext.housing.minY == unit.housing.minY && !ext.usesImage && unit.usesImage)
+        #expect(l.housingBottom == max(ext.housing.maxY, unit.housing.maxY))
     }
 
     @Test func `dual layout with no unit on a side still splits the width`() {

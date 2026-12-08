@@ -18,8 +18,22 @@ nonisolated struct AMSSceneLayout: Equatable {
         /// One rect per slot (spool area, inside the housing).
         let spools: [CGRect]
         let pill: CGRect
+        /// Top of the front part that carries the slot labels.
+        var panelTop: CGFloat
+        /// Drawn with the AMSHousing image (a four-slot unit), else with the drawn housing.
+        var usesImage = false
         var baseCenter: CGPoint { CGPoint(x: housing.midX, y: housing.maxY) }
     }
+
+    // The AMSHousing image (1016 x 576): width / height, the slot centres as fractions of the width, and where the
+    // lid ends and the front of the tray starts as fractions of the height.
+    static let housingImageAspect: CGFloat = 1016.0 / 576
+    static let housingSlotCentres: [CGFloat] = [0.198, 0.399, 0.596, 0.802]
+    static let housingSlotWidth: CGFloat = 0.2
+    static let housingLidBottom: CGFloat = 0.325
+    static let housingFrontTop: CGFloat = 0.733
+    /// Where the spools stand in the image: from the top of the lid area to behind the front of the tray.
+    static let housingSpoolTop: CGFloat = 0.13, housingSpoolBottom: CGFloat = 0.80
 
     let width: CGFloat
     let units: [UnitFrame]
@@ -86,8 +100,8 @@ nonisolated struct AMSSceneLayout: Equatable {
     static func maxSlotWidth(large: Bool) -> CGFloat { large ? 76 : 52 }
 
     var housingTop: CGFloat { Self.labelTop + Self.labelBlock + Self.leader }
-    var housingHeight: CGFloat { Self.archPad + spoolHeight + 4 + Self.baseHeight }
-    var housingBottom: CGFloat { housingTop + housingHeight }
+    /// Bottom of the lowest housing: image housings and drawn ones can differ in height.
+    let housingBottom: CGFloat
     var toolTop: CGFloat { housingBottom + Self.feedGap }
     var tipY: CGFloat { toolTop + Self.headHeight + Self.nozzleHeight }
     var height: CGFloat { tipY + 14 }
@@ -139,15 +153,29 @@ nonisolated struct AMSSceneLayout: Equatable {
             var x = region.lowerBound + (region.upperBound - region.lowerBound - total) / 2
             for spec in group {
                 let housingW = CGFloat(spec.slotCount) * slotW + 2 * Self.housingPad
-                let housing = CGRect(x: x, y: top, width: housingW, height: Self.archPad + sh + 4 + Self.baseHeight)
-                let spools = (0..<spec.slotCount).map {
-                    CGRect(x: housing.minX + Self.housingPad + CGFloat($0) * slotW, y: top + Self.archPad, width: slotW, height: sh)
+                if spec.slotCount == Self.housingSlotCentres.count && !spec.isHighTemp {
+                    let h = housingW / Self.housingImageAspect
+                    let housing = CGRect(x: x, y: top, width: housingW, height: h)
+                    let spools = Self.housingSlotCentres.map {
+                        CGRect(x: housing.minX + housingW * ($0 - Self.housingSlotWidth / 2), y: top + h * Self.housingSpoolTop,
+                               width: housingW * Self.housingSlotWidth, height: h * (Self.housingSpoolBottom - Self.housingSpoolTop))
+                    }
+                    frames.append(UnitFrame(id: spec.id, side: side, housing: housing, spools: spools,
+                                            pill: CGRect(x: housing.maxX + 3, y: housing.minY + h * 0.15, width: pw, height: h * 0.8),
+                                            panelTop: top + h * Self.housingFrontTop, usesImage: true))
+                } else {
+                    let housing = CGRect(x: x, y: top, width: housingW, height: Self.archPad + sh + 4 + Self.baseHeight)
+                    let spools = (0..<spec.slotCount).map {
+                        CGRect(x: housing.minX + Self.housingPad + CGFloat($0) * slotW, y: top + Self.archPad, width: slotW, height: sh)
+                    }
+                    frames.append(UnitFrame(id: spec.id, side: side, housing: housing, spools: spools,
+                                            pill: CGRect(x: housing.maxX + 3, y: housing.minY, width: pw, height: housing.height),
+                                            panelTop: top + Self.archPad + sh * (1 - Self.panelShare)))
                 }
-                frames.append(UnitFrame(id: spec.id, side: side, housing: housing, spools: spools,
-                                        pill: CGRect(x: housing.maxX + 3, y: housing.minY, width: pw, height: housing.height)))
                 x += housingW + pw + 3 + Self.unitGap
             }
         }
         units = frames
+        housingBottom = frames.map(\.housing.maxY).max() ?? (top + Self.archPad + sh + 4 + Self.baseHeight)
     }
 }

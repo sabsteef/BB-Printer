@@ -299,13 +299,35 @@ struct AMSScene<Wrap: View>: View {
         }
     }
 
+    /// Part of the housing image between two heights (fractions), drawn over the spools: the glass lid, the tray front.
+    private func housingImagePart(_ frame: AMSSceneLayout.UnitFrame, from: CGFloat, to: CGFloat) -> some View {
+        at(frame.housing) {
+            Image("AMSHousing").resizable()
+                .mask(alignment: .top) {
+                    GeometryReader { g in
+                        Rectangle().frame(height: g.size.height * (to - from)).offset(y: g.size.height * from)
+                    }
+                }
+        }
+    }
+
     private func unitView(_ unit: AMSStatus.Unit, _ frame: AMSSceneLayout.UnitFrame, _ l: AMSSceneLayout) -> some View {
         ZStack {
-            housing(frame, highlighted: unit.id == highlightedUnitID)
+            if frame.usesImage {
+                at(frame.housing) { Image("AMSHousing").resizable() }
+                    .overlay { if unit.id == highlightedUnitID { at(frame.housing) { RoundedRectangle(cornerRadius: 12).stroke(AMSScenePalette.teal, lineWidth: 2) } } }
+            } else {
+                housing(frame, highlighted: unit.id == highlightedUnitID)
+            }
             ForEach(Array(zip(unit.slots, frame.spools).enumerated()), id: \.offset) { _, pair in
                 slotView(ref: AMSSlotRef(amsID: unit.id, slot: pair.0.id), spool: pair.0, rect: pair.1, frame: frame)
             }
-            frontPanel(frame)
+            if frame.usesImage {
+                housingImagePart(frame, from: 0, to: AMSSceneLayout.housingLidBottom).opacity(0.45)
+                housingImagePart(frame, from: AMSSceneLayout.housingFrontTop, to: 1)
+            } else {
+                frontPanel(frame)
+            }
             ForEach(Array(zip(unit.slots, frame.spools).enumerated()), id: \.offset) { _, pair in
                 slotCaption(ref: AMSSlotRef(amsID: unit.id, slot: pair.0.id), spool: pair.0, rect: pair.1, frame: frame,
                             label: AMSVisual.slotLabel(unit: unit, slot: pair.0.id))
@@ -334,8 +356,7 @@ struct AMSScene<Wrap: View>: View {
 
     /// Lower part of the housing in front of the spools; carries the slot labels.
     private func frontPanel(_ frame: AMSSceneLayout.UnitFrame) -> some View {
-        let top = (frame.spools.first?.maxY ?? frame.housing.maxY) - (frame.spools.first?.height ?? 0) * AMSSceneLayout.panelShare
-        let rect = CGRect(x: frame.housing.minX, y: top, width: frame.housing.width, height: frame.housing.maxY - top)
+        let rect = CGRect(x: frame.housing.minX, y: frame.panelTop, width: frame.housing.width, height: frame.housing.maxY - frame.panelTop)
         return at(rect) {
             UnevenRoundedRectangle(cornerRadii: .init(topLeading: 3, bottomLeading: 6, bottomTrailing: 6, topTrailing: 3))
                 .fill(Color.black.opacity(0.6))
@@ -346,17 +367,17 @@ struct AMSScene<Wrap: View>: View {
     /// Slot label on the front panel, with an eye for a spool the printer read (RFID) or a pencil for one set by hand.
     private func slotCaption(ref: AMSSlotRef, spool: AMSStatus.Spool, rect: CGRect, frame: AMSSceneLayout.UnitFrame, label: String) -> some View {
         let active = isActive(ref)
-        let panelTop = rect.maxY - rect.height * AMSSceneLayout.panelShare
+        let panelTop = frame.panelTop
         return VStack(spacing: isLarge ? 4 : 1) {
             Text(label)
                 .font(.system(size: isSolo ? 24 : isLarge ? 14 : 10, weight: active ? .bold : .medium))
                 .foregroundStyle(active ? AMSScenePalette.teal : (spool.isEmpty ? AMSScenePalette.muted : AMSScenePalette.text))
                 .lineLimit(1).minimumScaleFactor(0.6)
-            if !spool.isEmpty {
-                Image(systemName: spool.remainPercent != nil ? "eye" : "pencil")
-                    .font(.system(size: isSolo ? 18 : isLarge ? 11 : 8))
-                    .foregroundStyle(AMSScenePalette.text.opacity(0.8))
-            }
+            // Also for an empty slot (hidden), so every label gets the same room and size.
+            Image(systemName: spool.remainPercent != nil ? "eye" : "pencil")
+                .font(.system(size: isSolo ? 18 : isLarge ? 11 : 8))
+                .foregroundStyle(AMSScenePalette.text.opacity(0.8))
+                .opacity(spool.isEmpty ? 0 : 1)
         }
         .shadow(color: .black.opacity(0.6), radius: 2)
         .frame(width: rect.width, height: frame.housing.maxY - panelTop)

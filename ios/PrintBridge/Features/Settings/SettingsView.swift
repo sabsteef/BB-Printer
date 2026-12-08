@@ -39,6 +39,9 @@ struct SettingsView: View {
                 SettingsLink(title: String(localized: "Printer connection"), symbol: "printer") { PrinterSettingsView(model: PrinterSettingsModel(session: session)) }
                 SettingsLink(title: String(localized: "MakerWorld token"), symbol: "key") { MakerWorldTokenView(session: session) }
             }
+            SettingsGroup(header: String(localized: "App")) {
+                LanguagePicker()
+            }
             SettingsGroup(header: "Bridge") {
                 Button { confirmingUnpair = true } label: {
                     SettingsRowLabel(title: String(localized: "Unpair this app"), role: .destructive, showsChevron: false)

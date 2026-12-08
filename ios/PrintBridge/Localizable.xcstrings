@@ -692,6 +692,16 @@
         }
       }
     },
+    "A pairing code from the management page of the bridge.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een koppelcode van de beheerpagina van de bridge."
+          }
+        }
+      }
+    },
     "A print was just started. Wait until the printer confirms it.": {
       "localizations": {
         "nl": {
@@ -932,6 +942,16 @@
         }
       }
     },
+    "All set": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klaar"
+          }
+        }
+      }
+    },
     "All statuses": {
       "localizations": {
         "nl": {
@@ -972,12 +992,32 @@
         }
       }
     },
+    "An account on the bridge, to control the printer.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een account op de bridge, om de printer te besturen."
+          }
+        }
+      }
+    },
     "An import is already running. Wait until it finishes.": {
       "localizations": {
         "nl": {
           "stringUnit": {
             "state": "translated",
             "value": "Er loopt al een import. Wacht tot die klaar is."
+          }
+        }
+      }
+    },
+    "App": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App"
           }
         }
       }
@@ -1142,6 +1182,16 @@
         }
       }
     },
+    "Back": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terug"
+          }
+        }
+      }
+    },
     "Back to settings": {
       "localizations": {
         "nl": {
@@ -1178,6 +1228,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hoort bij de andere extruder"
+          }
+        }
+      }
+    },
+    "Both are optional and can be set later in Settings.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beide zijn optioneel en kun je later instellen bij Instellingen."
           }
         }
       }
@@ -1452,12 +1512,32 @@
         }
       }
     },
+    "Change the printer": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Printer wijzigen"
+          }
+        }
+      }
+    },
     "Check": {
       "localizations": {
         "nl": {
           "stringUnit": {
             "state": "translated",
             "value": "Controle"
+          }
+        }
+      }
+    },
+    "Check again": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opnieuw controleren"
           }
         }
       }
@@ -1478,6 +1558,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Controleer dat de printplaat leeg is."
+          }
+        }
+      }
+    },
+    "Checking": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bezig met controleren"
           }
         }
       }
@@ -1702,6 +1792,16 @@
         }
       }
     },
+    "Close the app and open it again to switch the language.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sluit de app en open hem opnieuw om van taal te wisselen."
+          }
+        }
+      }
+    },
     "Cloudflare denies access. Check the service token.": {
       "localizations": {
         "nl": {
@@ -1919,6 +2019,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Verder uploaden"
+          }
+        }
+      }
+    },
+    "Continue with this bridge": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ga verder met deze bridge"
+          }
+        }
+      }
+    },
+    "Continue without checking": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ga verder zonder controle"
           }
         }
       }
@@ -2523,6 +2643,16 @@
         }
       }
     },
+    "Everything can be changed later in Settings.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles kun je later wijzigen bij Instellingen."
+          }
+        }
+      }
+    },
     "Ext": {
       "localizations": {
         "nl": {
@@ -2569,6 +2699,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Externe spoel"
+          }
+        }
+      }
+    },
+    "Extras": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Extra's"
           }
         }
       }
@@ -3292,6 +3432,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "LIVE"
+          }
+        }
+      }
+    },
+    "Language": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taal"
           }
         }
       }
@@ -4157,6 +4307,16 @@
         }
       }
     },
+    "Next": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volgende"
+          }
+        }
+      }
+    },
     "No AMS found": {
       "localizations": {
         "nl": {
@@ -4597,6 +4757,16 @@
         }
       }
     },
+    "Notifications on your phone and models from MakerWorld.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meldingen op je telefoon en modellen van MakerWorld."
+          }
+        }
+      }
+    },
     "Notifies or pauses when the door opens during printing.": {
       "localizations": {
         "nl": {
@@ -4807,6 +4977,16 @@
         }
       }
     },
+    "Open the app": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open de app"
+          }
+        }
+      }
+    },
     "Open the model in MakerWorld, copy the address and paste it here. Downloading needs a MakerWorld token (Settings).": {
       "localizations": {
         "nl": {
@@ -4903,6 +5083,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nieuw toestel koppelen"
+          }
+        }
+      }
+    },
+    "Pair with a new code": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koppel met een nieuwe code"
+          }
+        }
+      }
+    },
+    "Pair with another bridge": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koppel met een andere bridge"
+          }
+        }
+      }
+    },
+    "Pair with your bridge": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koppel met je bridge"
           }
         }
       }
@@ -6278,6 +6488,16 @@
         }
       }
     },
+    "Set up the printer": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Printer instellen"
+          }
+        }
+      }
+    },
     "Set your MakerWorld token in Settings first.": {
       "localizations": {
         "nl": {
@@ -6468,6 +6688,16 @@
         }
       }
     },
+    "Sign in to set up the printer from the app.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log in om de printer vanuit de app in te stellen."
+          }
+        }
+      }
+    },
     "Sign in to start slicing.": {
       "localizations": {
         "nl": {
@@ -6614,6 +6844,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "De geselecteerde onderdelen overslaan?"
+          }
+        }
+      }
+    },
+    "Skip, only watch": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Overslaan, alleen meekijken"
           }
         }
       }
@@ -6889,6 +7129,16 @@
         }
       }
     },
+    "Start": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start"
+          }
+        }
+      }
+    },
     "Start a print now!": {
       "localizations": {
         "nl": {
@@ -7045,6 +7295,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Status op de bridge"
+          }
+        }
+      }
+    },
+    "Step %lld of %lld": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stap %1$lld van %2$lld"
           }
         }
       }
@@ -7459,12 +7719,32 @@
         }
       }
     },
+    "The bridge connects to the printer. Check that it can reach it.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De bridge maakt verbinding met de printer. Controleer of hij hem bereikt."
+          }
+        }
+      }
+    },
     "The bridge does not accept the token. Pair the app again.": {
       "localizations": {
         "nl": {
           "stringUnit": {
             "state": "translated",
             "value": "De bridge accepteert het token niet. Koppel de app opnieuw."
+          }
+        }
+      }
+    },
+    "The bridge does not accept this code. Show a new pairing code on the management page and paste that one.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De bridge accepteert deze code niet. Toon een nieuwe koppelcode op de beheerpagina en plak die."
           }
         }
       }
@@ -7519,6 +7799,16 @@
         }
       }
     },
+    "The bridge has no printer yet. Set it up here or on the management page.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De bridge heeft nog geen printer. Stel hem hier of op de beheerpagina in."
+          }
+        }
+      }
+    },
     "The bridge has not received all AMS data yet. Wait a moment and try again.": {
       "localizations": {
         "nl": {
@@ -7529,12 +7819,32 @@
         }
       }
     },
+    "The bridge is connected to the printer at %@.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De bridge is verbonden met de printer op %@."
+          }
+        }
+      }
+    },
     "The bridge is still reading the file from the printer. Try again shortly.": {
       "localizations": {
         "nl": {
           "stringUnit": {
             "state": "translated",
             "value": "De bridge leest het bestand nog van de printer. Probeer het zo opnieuw."
+          }
+        }
+      }
+    },
+    "The bridge knows the printer at %@, but cannot reach it. Check that the printer is on and in LAN mode.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De bridge kent de printer op %@, maar bereikt hem niet. Controleer of de printer aan staat en in LAN-modus."
           }
         }
       }
@@ -7555,6 +7865,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "De bridge is tijdens het slicen herstart. Begin opnieuw."
+          }
+        }
+      }
+    },
+    "The bridge runs on your server.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De bridge draait op je server."
           }
         }
       }
@@ -7695,6 +8015,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "De droogtemperatuur is te hoog voor deze AMS."
+          }
+        }
+      }
+    },
+    "The earlier pairing no longer works with this bridge. Paste a new pairing code.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De eerdere koppeling werkt niet meer met deze bridge. Plak een nieuwe koppelcode."
           }
         }
       }
@@ -8889,6 +9219,16 @@
         }
       }
     },
+    "This app talks to your own bridge, which talks to the printer. A few steps and you are ready.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze app praat met je eigen bridge, en die praat met de printer. Nog een paar stappen en je bent klaar."
+          }
+        }
+      }
+    },
     "This cannot be undone.": {
       "localizations": {
         "nl": {
@@ -8975,6 +9315,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dit toestel staat mogelijk nog als vertrouwd op de bridge. Trek het in met: bridge device revoke"
+          }
+        }
+      }
+    },
+    "This device was paired before with %@.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit toestel was eerder gekoppeld met %@."
           }
         }
       }
@@ -9105,6 +9455,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dit is geen MakerWorld-link. Plak een adres zoals https://makerworld.com/nl/models/123456."
+          }
+        }
+      }
+    },
+    "This is not a pairing code. Copy the whole code from the management page of the bridge.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit is geen koppelcode. Kopieer de hele code van de beheerpagina van de bridge."
           }
         }
       }
@@ -10089,6 +10449,26 @@
         }
       }
     },
+    "Welcome to BB-Printer": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Welkom bij BB-Printer"
+          }
+        }
+      }
+    },
+    "What you need": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wat je nodig hebt"
+          }
+        }
+      }
+    },
     "With autoplay off the camera only starts when you tap it. This saves mobile data.": {
       "localizations": {
         "nl": {
@@ -10169,6 +10549,16 @@
         }
       }
     },
+    "You can sign in later in Settings.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je kunt later inloggen bij Instellingen."
+          }
+        }
+      }
+    },
     "You cannot load filament or dry during a print. Stopping the dryer is always possible.": {
       "localizations": {
         "nl": {
@@ -10215,6 +10605,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Je wachtwoord gaat één keer naar de bridge en wordt nergens bewaard; alleen het toegangstoken blijft op de bridge staan. Gebruik alleen je eigen account en respecteer de voorwaarden van MakerWorld. Dit werkt via niet-officiële verbindingen en kan veranderen."
+          }
+        }
+      }
+    },
+    "Your printer": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je printer"
           }
         }
       }

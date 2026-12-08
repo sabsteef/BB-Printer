@@ -15,6 +15,7 @@ import (
 	"lanbridge/internal/admin"
 	"lanbridge/internal/auth"
 	"lanbridge/internal/config"
+	"lanbridge/internal/printer"
 )
 
 // restartDelay lets the page's answer reach the browser before the process stops.
@@ -86,6 +87,9 @@ func adminServer(ctx context.Context, cfg config.Config, token string, d deps, s
 		},
 		Busy:    func() bool { return printState(d.store.Snapshot()).Active },
 		Restart: func() { time.AfterFunc(restartDelay, stop) },
+	}
+	if d.pins != nil && d.manager != nil {
+		o.Printer, o.Check = d.manager, printer.NewChecker(d.pins)
 	}
 	if cfg.Token == "" {
 		o.RotateToken = func() error { return config.RotateToken(cfg.DataDir) }

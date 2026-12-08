@@ -43,6 +43,38 @@
 </section>
 {{end}}
 
+{{with .Printer}}{{if .Available}}
+<section>
+  <h2>{{t "Printer"}}</h2>
+  {{with .Confirm}}
+  <p>{{t "The printer at this address shows this certificate:"}} <strong>{{.Host}}</strong></p>
+  <pre class="fp" aria-label="{{t "Fingerprint"}}">{{range .Fingerprint}}{{.}}
+{{end}}</pre>
+  {{if .Mismatch}}<p class="note bad" role="alert">{{t "This is another certificate than the one stored for this address. Only continue if you know why, for example after a factory reset of the printer."}}</p>{{end}}
+  <p class="hint">{{t "Compare it with the certificate in Bambu Studio or on another trusted device if you can. From now on the bridge accepts only this certificate."}}</p>
+  <form method="post" action="/printer/save">
+    <input type="hidden" name="nonce" value="{{.Nonce}}">
+    <label>{{t "Admin password"}}<input type="password" name="admin_password" required autocomplete="current-password"></label>
+    <button>{{t "Trust and save"}}</button>
+  </form>
+  <form method="get" action="/"><button class="quiet">{{t "Cancel"}}</button></form>
+  {{else}}
+  {{if .Configured}}<p>{{t "Connected to"}} <strong>{{.Host}}</strong><small>{{t "Serial"}} {{.Serial}}</small></p>
+  {{else}}<p>{{t "No printer yet. Find the details on the printer's own screen: Settings, LAN only mode."}}</p>{{end}}
+  <details {{if not .Configured}}open{{end}}>
+    <summary>{{if .Configured}}{{t "Change the printer"}}{{else}}{{t "Set up the printer"}}{{end}}</summary>
+    <form method="post" action="/printer/check">
+      <label>{{t "IP address"}}<input name="host" required value="{{.Host}}" placeholder="192.168.1.50" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+      <label>{{t "Serial number"}}<input name="serial" required minlength="8" maxlength="32" value="{{.Serial}}" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+      <label>{{t "Access code"}}<input type="password" name="access_code" required minlength="8" maxlength="8" autocomplete="off"></label>
+      <p class="hint">{{t "First only the certificate of the printer is read. The access code is sent after you confirmed it."}}</p>
+      <button>{{t "Check"}}</button>
+    </form>
+  </details>
+  {{end}}
+</section>
+{{end}}{{end}}
+
 <section>
   <h2>{{t "Pair a device"}}</h2>
   {{if .Code}}
@@ -130,7 +162,6 @@
     </form>
     {{if .Busy}}<p class="hint">{{t "A print is running. Wait until it is finished."}}</p>{{end}}
   </details>{{end}}
-  <p class="hint">{{t "The printer itself is set up in the app: Settings, Printer connection."}}</p>
 </section>
 {{end}}
 </main>

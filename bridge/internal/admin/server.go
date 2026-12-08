@@ -50,6 +50,9 @@ type Options struct {
 	RotateToken func() error
 	// Restart stops the process so that Docker starts it again.
 	Restart func()
+	// Printer and Check set up the printer; the printer part is hidden when either is nil.
+	Printer PrinterSettings
+	Check   PrinterCheck
 	// Busy reports a print in progress.
 	Busy func() bool
 	Log  *slog.Logger
@@ -62,7 +65,9 @@ type server struct {
 	tmpl     *template.Template
 
 	mu        sync.Mutex
-	setupOpen bool // no admin password yet: the first visitor on the home network chooses it
+	setupOpen bool            // no admin password yet: the first visitor on the home network chooses it
+	pending   *pendingPrinter // a checked printer waiting for the confirmation of its certificate
+	lastCheck time.Time       // the last printer check, see checkGap
 }
 
 // New returns the page's handler. Setup is open only when there was no admin password at start.
@@ -93,6 +98,7 @@ func New(o Options) (http.Handler, error) {
 		"/logout": s.logout, "/users/add": s.addUser, "/users/password": s.userPassword, "/devices/revoke": s.revokeDevice,
 		"/pairing/settings": s.pairingSettings, "/pairing/code": s.pairingCode, "/switches": s.switches,
 		"/token/rotate": s.rotateToken, "/restart": s.restart, "/password": s.ownPassword,
+		"/printer/check": s.checkPrinter, "/printer/save": s.savePrinter,
 	} {
 		mux.HandleFunc("POST "+path, s.signedIn(h))
 	}
@@ -226,6 +232,13 @@ func (s *server) startSession(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *server) logout(w http.ResponseWriter, r *http.Request) {
+	if key, ok := sessionKey(r); ok {
+		s.mu.Lock()
+		if s.pending != nil && s.pending.session == key {
+			s.pending = nil
+		}
+		s.mu.Unlock()
+	}
 	s.sessions.end(r)
 	http.SetCookie(w, clearCookie())
 	http.Redirect(w, r, "/", http.StatusSeeOther)

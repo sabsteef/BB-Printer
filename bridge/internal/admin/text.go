@@ -2,6 +2,22 @@ package admin
 
 // dutch translates the fixed texts of the page; a text without a translation stays English.
 var dutch = map[string]string{
+	"Printer": "Printer", "Fingerprint": "Vingerafdruk", "Cancel": "Annuleren", "Check": "Controleer", "Serial": "Serienummer",
+	"IP address": "IP-adres", "Serial number": "Serienummer", "Access code": "Toegangscode", "Connected to": "Verbonden met",
+	"Change the printer": "Printer wijzigen", "Set up the printer": "Printer instellen", "Trust and save": "Vertrouw en bewaar",
+	"The printer at this address shows this certificate:": "De printer op dit adres toont dit certificaat:",
+	"This is another certificate than the one stored for this address. Only continue if you know why, for example after a factory reset of the printer.": "Dit is een ander certificaat dan het opgeslagen certificaat voor dit adres. Ga alleen door als je weet waarom, bijvoorbeeld na een fabrieksreset van de printer.",
+	"Compare it with the certificate in Bambu Studio or on another trusted device if you can. From now on the bridge accepts only this certificate.":     "Vergelijk het als het kan met het certificaat in Bambu Studio of op een ander vertrouwd toestel. Vanaf nu accepteert de bridge alleen dit certificaat.",
+	"No printer yet. Find the details on the printer's own screen: Settings, LAN only mode.":                                                             "Nog geen printer. De gegevens staan op het scherm van de printer zelf: Instellingen, LAN-modus.",
+	"First only the certificate of the printer is read. The access code is sent after you confirmed it.":                                                 "Eerst wordt alleen het certificaat van de printer gelezen. De toegangscode gaat pas mee nadat je het hebt bevestigd.",
+	"The printer cannot be set up here.": "De printer kan hier niet worden ingesteld.",
+	"Check the printer details: a LAN address, a serial of 8 to 32 letters or digits and an access code of 8 letters or digits.": "Controleer de printergegevens: een adres op het thuisnetwerk, een serienummer van 8 tot 32 letters of cijfers en een toegangscode van 8 letters of cijfers.",
+	"This check has expired. Check the printer again.":                                                                           "Deze controle is verlopen. Controleer de printer opnieuw.",
+	"The printer rejected the access code.":                                                                                      "De printer weigert de toegangscode.",
+	"The printer shows another certificate than the one you confirmed. Check the printer again.":                                 "De printer toont een ander certificaat dan je bevestigde. Controleer de printer opnieuw.",
+	"This name points outside the home network.":                                                                                 "Deze naam wijst naar buiten het thuisnetwerk.",
+	"The printer does not answer. Check the address and that LAN mode is on.":                                                    "De printer antwoordt niet. Controleer het adres en of de LAN-modus aan staat.",
+	"The printer was saved. The bridge connects to it now.":                                                                      "De printer is bewaard. De bridge maakt nu verbinding.",
 	"bridge": "bridge", "Sign out": "Uitloggen", "Set up": "Instellen", "Sign in": "Inloggen", "Save": "Bewaar", "Add": "Toevoegen", "Copy": "Kopieer", "Copied": "Gekopieerd", "Name": "Naam", "Revoke": "Intrekken",
 	"Choose the password of this page.": "Kies het wachtwoord van deze pagina.",
 	"Password (at least 12 characters)": "Wachtwoord (minstens 12 tekens)", "Password again": "Wachtwoord nogmaals",
@@ -24,7 +40,6 @@ var dutch = map[string]string{
 	"Calibration": "Kalibratie", "Not tested on a real printer. Moves the toolhead and the bed.": "Niet getest op een echte printer. Beweegt de printkop en het bed.",
 	"Security": "Beveiliging", "Change the admin password": "Beheerwachtwoord wijzigen", "Replace the bridge token": "Bridge-token vervangen", "Replace and restart": "Vervang en herstart",
 	"Use this when a pairing code has leaked. Every device, also yours, must pair again. The bridge restarts. Replace the Cloudflare service token at Cloudflare too; it is in the same code.": "Gebruik dit als een koppelcode is uitgelekt. Elk toestel, ook dat van jou, moet opnieuw koppelen. De bridge herstart. Vervang ook het servicetoken bij Cloudflare; dat zit in dezelfde code.",
-	"The printer itself is set up in the app: Settings, Printer connection.": "De printer zelf stel je in de app in: Instellingen, Printerverbinding.",
 
 	"The two passwords differ.":                                                                 "De twee wachtwoorden verschillen.",
 	"The admin password is wrong.":                                                              "Het beheerwachtwoord klopt niet.",

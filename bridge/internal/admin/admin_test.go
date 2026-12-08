@@ -36,11 +36,14 @@ type rig struct {
 	rotations int
 	remote    string
 	header    http.Header
+	printer   *fakePrinter
+	check     *fakeCheck
 }
 
 func newRig(t *testing.T) *rig {
 	t.Helper()
-	r := &rig{t: t, dir: t.TempDir(), now: time.Now(), remote: "192.168.1.9:5000", header: http.Header{}}
+	r := &rig{t: t, dir: t.TempDir(), now: time.Now(), remote: "192.168.1.9:5000", header: http.Header{},
+		printer: &fakePrinter{}, check: &fakeCheck{fingerprint: strings.Repeat("ab", 32)}}
 	gate, err := auth.New(filepath.Join(r.dir, "admin"), auth.Options{})
 	if err != nil {
 		t.Fatal(err)
@@ -60,6 +63,7 @@ func newRig(t *testing.T) *rig {
 			return r.busy || (r.busyAfter > 0 && r.checks > r.busyAfter)
 		},
 		Log: slog.New(slog.NewTextHandler(&r.log, nil)), Now: func() time.Time { return r.now },
+		Printer: r.printer, Check: r.check,
 	})
 	if err != nil {
 		t.Fatal(err)

@@ -32,6 +32,10 @@ type page struct {
 	Switches        []toggle
 	RestartNeeded   bool
 	Busy, CanRotate bool
+	Printer         printerView
+
+	// pending is a printer checked by this request, shown for confirmation.
+	pending *pendingPrinter
 }
 
 var (
@@ -60,6 +64,7 @@ var notices = map[string]string{
 	"pairing": "The pairing details were saved.", "switches": "Saved. Restart the bridge to apply it.",
 	"restart": "The bridge is restarting. Reload this page in a moment.",
 	"rotate":  "The bridge token was replaced and the bridge is restarting. Every device must pair again.",
+	"printer": "The printer was saved. The bridge connects to it now.",
 }
 
 func done(w http.ResponseWriter, r *http.Request, what string) {
@@ -110,6 +115,7 @@ func (s *server) fill(p *page) {
 	}
 	p.RestartNeeded = next.PrintStart != run.PrintStart || next.Calibration != run.Calibration || next.SlicerDir != run.SlicerDir
 	p.Busy, p.CanRotate = s.Busy(), s.RotateToken != nil
+	p.Printer = s.printerPart(p.pending)
 }
 
 func (s *server) addUser(w http.ResponseWriter, r *http.Request) {

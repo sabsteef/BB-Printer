@@ -81,6 +81,15 @@ func (s *sessions) valid(r *http.Request) bool {
 	return true
 }
 
+// sessionKey returns the hash of the session cookie of r, used to bind work in progress to one session.
+func sessionKey(r *http.Request) ([32]byte, bool) {
+	c, err := r.Cookie(cookieName)
+	if err != nil {
+		return [32]byte{}, false
+	}
+	return sha256.Sum256([]byte(c.Value)), true
+}
+
 func (s *sessions) end(r *http.Request) {
 	if c, err := r.Cookie(cookieName); err == nil {
 		s.mu.Lock()

@@ -37,3 +37,5 @@ small { display: block; color: var(--muted); }
 .good { background: var(--good); }
 .bad { background: var(--bad); }
 code { font-family: ui-monospace, monospace; }
+pre.fp { margin: .5rem 0 .75rem; padding: .75rem; background: var(--page); border: 1px solid var(--line); border-radius: 8px; font: .8125rem/1.6 ui-monospace, monospace; overflow-x: auto; }
+section form + form { display: inline-block; margin-left: .5rem; }

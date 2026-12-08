@@ -233,7 +233,19 @@ Want an extra lock in front? Add a Cloudflare Access application for the hostnam
 
 ### 3. The app
 
-#### Build and install
+#### Install a ready-made version
+
+Every [release](../../releases) has an unsigned `BB-Printer-<version>.ipa`. iOS only runs signed apps, so you sign it with your own Apple account while installing, using one of these tools:
+
+| Tool | Runs on |
+|---|---|
+| [Sideloadly](https://sideloadly.io) | Windows, macOS |
+| [AltStore](https://altstore.io) | Windows, macOS |
+| [xtool](https://github.com/xtool-org/xtool) (`xtool install BB-Printer-<version>.ipa`) | Linux, WSL, macOS |
+
+With a free Apple account the app works for 7 days and must then be installed again; with a paid developer account for a year. Check the SHA-256 of the file against the one in the release notes before installing.
+
+#### Build and install yourself
 
 On a Mac, in the checkout of this repository, create `ios/Local.xcconfig` (ignored by git):
 

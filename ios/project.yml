@@ -48,6 +48,8 @@ targets:
     info:
       path: BBPrinter/Info.plist
       properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         # Deep links such as bbprinter://alerts (notification taps) open the app on a tab.
         CFBundleURLTypes:
           - CFBundleURLName: com.example.bbprinter
@@ -80,8 +82,8 @@ targets:
     info:
       path: BBPrinterWidgets/Info.plist
       properties:
-        CFBundleShortVersionString: "1.0.1"
-        CFBundleVersion: "1"
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSSupportsLiveActivities: true
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension

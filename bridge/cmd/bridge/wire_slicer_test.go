@@ -7,8 +7,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"lanbridge/internal/api"
-	"lanbridge/internal/config"
+	"bbprinter/internal/api"
+	"bbprinter/internal/config"
 )
 
 func TestWireSlicerOffWithoutEnvOrFiles(t *testing.T) {

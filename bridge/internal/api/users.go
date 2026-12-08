@@ -4,7 +4,7 @@ import (
 	"errors"
 	"net/http"
 
-	"lanbridge/internal/auth"
+	"bbprinter/internal/auth"
 )
 
 const (

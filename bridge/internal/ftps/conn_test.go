@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"lanbridge/internal/config"
+	"bbprinter/internal/config"
 )
 
 type fakePins struct {

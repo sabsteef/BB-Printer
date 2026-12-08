@@ -3,11 +3,11 @@ package main
 import (
 	"context"
 
-	"lanbridge/internal/api"
-	"lanbridge/internal/camera"
-	"lanbridge/internal/config"
-	"lanbridge/internal/hms"
-	"lanbridge/internal/ntfy"
+	"bbprinter/internal/api"
+	"bbprinter/internal/camera"
+	"bbprinter/internal/config"
+	"bbprinter/internal/hms"
+	"bbprinter/internal/ntfy"
 )
 
 // snapshotMax mirrors the ntfy attachment cap; the camera read stops one byte past it.

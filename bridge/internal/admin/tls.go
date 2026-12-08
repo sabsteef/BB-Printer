@@ -16,7 +16,7 @@ import (
 	"path/filepath"
 	"time"
 
-	"lanbridge/internal/config"
+	"bbprinter/internal/config"
 )
 
 const (

@@ -5,13 +5,13 @@ import (
 	"strconv"
 	"strings"
 
-	"lanbridge/internal/api"
-	"lanbridge/internal/config"
-	"lanbridge/internal/files"
-	"lanbridge/internal/ftps"
-	"lanbridge/internal/printer"
-	"lanbridge/internal/threemf"
-	"lanbridge/internal/tunnel"
+	"bbprinter/internal/api"
+	"bbprinter/internal/config"
+	"bbprinter/internal/files"
+	"bbprinter/internal/ftps"
+	"bbprinter/internal/printer"
+	"bbprinter/internal/threemf"
+	"bbprinter/internal/tunnel"
 )
 
 // wireFiles builds the printer storage backend: one pinned FTPS session, dialed on demand.

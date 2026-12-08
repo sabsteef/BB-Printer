@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"testing"
 
-	"lanbridge/internal/printer"
+	"bbprinter/internal/printer"
 )
 
 func settingsServer(t *testing.T, pr map[string]any) (http.Handler, *fakeOptions) {

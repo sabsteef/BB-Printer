@@ -5,8 +5,8 @@ import (
 	"errors"
 	"testing"
 
-	"lanbridge/internal/files"
-	"lanbridge/internal/history"
+	"bbprinter/internal/files"
+	"bbprinter/internal/history"
 )
 
 type fakeThumbs struct {

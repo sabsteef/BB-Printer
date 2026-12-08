@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"lanbridge/internal/config"
-	"lanbridge/internal/printer"
+	"bbprinter/internal/config"
+	"bbprinter/internal/printer"
 )
 
 // PrinterSettings is where the bridge keeps the printer it talks to (*printer.Manager).

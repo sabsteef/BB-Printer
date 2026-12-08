@@ -25,7 +25,7 @@ func newKey(t *testing.T) (*ecdsa.PrivateKey, string) {
 func testSettings(t *testing.T) (Settings, *ecdsa.PrivateKey) {
 	t.Helper()
 	key, p8 := newKey(t)
-	return Settings{KeyID: "ABC123DEFG", TeamID: "TEAM123456", BundleID: "com.example.printbridge", Environment: EnvSandbox, P8: p8}, key
+	return Settings{KeyID: "ABC123DEFG", TeamID: "TEAM123456", BundleID: "com.example.bbprinter", Environment: EnvSandbox, P8: p8}, key
 }
 
 func newCurveKey(t *testing.T, c elliptic.Curve) string {

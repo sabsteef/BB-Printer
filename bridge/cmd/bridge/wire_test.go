@@ -5,9 +5,9 @@ import (
 	"log/slog"
 	"testing"
 
-	"lanbridge/internal/api"
-	"lanbridge/internal/config"
-	"lanbridge/internal/printer"
+	"bbprinter/internal/api"
+	"bbprinter/internal/config"
+	"bbprinter/internal/printer"
 )
 
 func TestWireOptionsKeepsBaseAndLeavesUnbuiltFeaturesOff(t *testing.T) {

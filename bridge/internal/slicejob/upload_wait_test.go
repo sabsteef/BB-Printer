@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"lanbridge/internal/files"
+	"bbprinter/internal/files"
 )
 
 // A slice is done only once its file is on the printer: the app opens the file right after.

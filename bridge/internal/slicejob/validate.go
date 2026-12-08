@@ -12,7 +12,7 @@ import (
 	"strconv"
 	"strings"
 
-	"lanbridge/internal/threemf"
+	"bbprinter/internal/threemf"
 )
 
 // Expect is what the slice was asked for; the output must say the same.

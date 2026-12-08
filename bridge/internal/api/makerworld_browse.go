@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	"lanbridge/internal/makerworld"
+	"bbprinter/internal/makerworld"
 )
 
 const (

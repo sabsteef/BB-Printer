@@ -19,7 +19,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"lanbridge/internal/config"
+	"bbprinter/internal/config"
 )
 
 const (

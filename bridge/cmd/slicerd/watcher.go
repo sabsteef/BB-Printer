@@ -11,7 +11,7 @@ import (
 	"slices"
 	"time"
 
-	"lanbridge/internal/sliceproto"
+	"bbprinter/internal/sliceproto"
 )
 
 type watcher struct {

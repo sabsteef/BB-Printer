@@ -127,7 +127,7 @@ func TestSendSetsHeadersJWTAndPayload(t *testing.T) {
 	}
 	want := map[string]string{
 		"Apns-Push-Type":  "liveactivity",
-		"Apns-Topic":      "com.example.printbridge.push-type.liveactivity",
+		"Apns-Topic":      "com.example.bbprinter.push-type.liveactivity",
 		"Apns-Priority":   "10",
 		"Apns-Expiration": "1800003600",
 		"Content-Type":    "application/json",

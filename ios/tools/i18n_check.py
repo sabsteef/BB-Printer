@@ -4,7 +4,7 @@ Usage: i18n_check.py <Intermediates.noindex dir>"""
 import json, sys, pathlib
 inter = pathlib.Path(sys.argv[1])
 here = pathlib.Path(__file__).resolve().parent.parent
-for tgt, cat in (("PrintBridge", "PrintBridge"), ("PrintBridgeWidgets", "PrintBridgeWidgets")):
+for tgt, cat in (("BBPrinter", "BBPrinter"), ("BBPrinterWidgets", "BBPrinterWidgets")):
     used = {}
     for f in inter.glob(f"**/Debug-*/{tgt}.build/**/*.stringsdata"):
         d = json.loads(f.read_text())

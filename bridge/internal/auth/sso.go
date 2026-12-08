@@ -18,7 +18,7 @@ const (
 // presented again at exchange), expires after 60 seconds, and dies on its first redemption
 // attempt, successful or not.
 //
-// Known limitation: the code comes back through a custom URL scheme (printbridge://), which any
+// Known limitation: the code comes back through a custom URL scheme (bbprinter://), which any
 // other app on the phone can also register. The PKCE verifier never leaves the app, so an app
 // that steals the code cannot redeem it; the nonce only adds binding to the exact /sso/start
 // call. The nonce travels in the browser URL, so it is not a secret against anything that sees

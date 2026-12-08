@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"lanbridge/internal/config"
-	"lanbridge/internal/printer"
+	"bbprinter/internal/config"
+	"bbprinter/internal/printer"
 )
 
 const testToken = "test-token-test-token-test-token-xx"

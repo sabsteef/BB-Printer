@@ -199,7 +199,7 @@ func (c *Conn) login(code string) error {
 	}
 	open, _ := json.Marshal(map[string]any{
 		"sequence": 0, "mtype": mtypeOpen,
-		"req": map[string]any{"t_av": 0, "mtype": mtypeCtrl, "peer_t": 2, "pid": "printbridge", "ver": "1.0"},
+		"req": map[string]any{"t_av": 0, "mtype": mtypeCtrl, "peer_t": 2, "pid": "bbprinter", "ver": "1.0"},
 	})
 	if err := c.writeFrame(kindJSON, open); err != nil {
 		return err

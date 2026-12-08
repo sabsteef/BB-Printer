@@ -15,8 +15,8 @@ import (
 	"testing"
 	"time"
 
-	"lanbridge/internal/config"
-	"lanbridge/internal/tlspin"
+	"bbprinter/internal/config"
+	"bbprinter/internal/tlspin"
 )
 
 func newCheckerFor(t *testing.T, srv *httptest.Server) (*Checker, *tlspin.Store, string) {

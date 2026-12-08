@@ -3,9 +3,9 @@ package main
 import (
 	"context"
 
-	"lanbridge/internal/api"
-	"lanbridge/internal/config"
-	"lanbridge/internal/printer"
+	"bbprinter/internal/api"
+	"bbprinter/internal/config"
+	"bbprinter/internal/printer"
 )
 
 // hmsActions exposes the manager's internal send path to the validating HMS endpoint.

@@ -3,7 +3,7 @@ package makerworld
 import (
 	"errors"
 
-	"lanbridge/internal/files"
+	"bbprinter/internal/files"
 )
 
 // errText maps an import failure to a short English message and a stable code. Details of upstream

@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"lanbridge/internal/printer"
-	"lanbridge/internal/slicejob"
+	"bbprinter/internal/printer"
+	"bbprinter/internal/slicejob"
 )
 
 type fakeSlices struct {

@@ -5,8 +5,8 @@ import (
 	"strconv"
 	"strings"
 
-	"lanbridge/internal/printer"
-	"lanbridge/internal/threemf"
+	"bbprinter/internal/printer"
+	"bbprinter/internal/threemf"
 )
 
 const (

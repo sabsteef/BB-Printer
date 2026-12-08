@@ -15,16 +15,16 @@ import (
 	"syscall"
 	"time"
 
-	"lanbridge/internal/api"
-	"lanbridge/internal/auth"
-	"lanbridge/internal/camera"
-	"lanbridge/internal/config"
-	"lanbridge/internal/hms"
-	"lanbridge/internal/liveactivity"
-	"lanbridge/internal/ntfy"
-	"lanbridge/internal/printer"
-	"lanbridge/internal/probe"
-	"lanbridge/internal/tlspin"
+	"bbprinter/internal/api"
+	"bbprinter/internal/auth"
+	"bbprinter/internal/camera"
+	"bbprinter/internal/config"
+	"bbprinter/internal/hms"
+	"bbprinter/internal/liveactivity"
+	"bbprinter/internal/ntfy"
+	"bbprinter/internal/printer"
+	"bbprinter/internal/probe"
+	"bbprinter/internal/tlspin"
 )
 
 func main() {

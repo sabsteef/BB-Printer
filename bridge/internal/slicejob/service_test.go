@@ -10,10 +10,10 @@ import (
 	"testing"
 	"time"
 
-	"lanbridge/internal/files"
-	"lanbridge/internal/makerworld"
-	"lanbridge/internal/sliceproto"
-	"lanbridge/internal/tunnel"
+	"bbprinter/internal/files"
+	"bbprinter/internal/makerworld"
+	"bbprinter/internal/sliceproto"
+	"bbprinter/internal/tunnel"
 )
 
 func TestMakerWorldSingleColourEndToEnd(t *testing.T) {

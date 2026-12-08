@@ -6,7 +6,7 @@ import (
 	"sync"
 	"time"
 
-	"lanbridge/internal/auth"
+	"bbprinter/internal/auth"
 )
 
 const (

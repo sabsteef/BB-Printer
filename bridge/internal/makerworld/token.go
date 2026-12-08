@@ -8,7 +8,7 @@ import (
 	"strings"
 	"sync"
 
-	"lanbridge/internal/config"
+	"bbprinter/internal/config"
 )
 
 const (

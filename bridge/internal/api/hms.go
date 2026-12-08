@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"regexp"
 
-	"lanbridge/internal/hms"
+	"bbprinter/internal/hms"
 )
 
 var langPattern = regexp.MustCompile(`^[a-z]{2}(-[A-Za-z]{2})?$`)

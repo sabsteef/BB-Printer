@@ -3,10 +3,10 @@ package main
 import (
 	"context"
 
-	"lanbridge/internal/api"
-	"lanbridge/internal/config"
-	"lanbridge/internal/files"
-	"lanbridge/internal/makerworld"
+	"bbprinter/internal/api"
+	"bbprinter/internal/config"
+	"bbprinter/internal/files"
+	"bbprinter/internal/makerworld"
 )
 
 // wireMakerWorld builds the MakerWorld importer on top of the files service. Without files it stays off.

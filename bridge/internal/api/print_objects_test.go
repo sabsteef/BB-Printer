@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"lanbridge/internal/files"
-	"lanbridge/internal/printer"
-	"lanbridge/internal/threemf"
+	"bbprinter/internal/files"
+	"bbprinter/internal/printer"
+	"bbprinter/internal/threemf"
 )
 
 func objectsServer(t *testing.T, gcodeState string) (http.Handler, *fakePrints) {

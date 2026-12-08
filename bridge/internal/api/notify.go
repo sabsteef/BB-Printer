@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"regexp"
 
-	"lanbridge/internal/apns"
+	"bbprinter/internal/apns"
 )
 
 // Limits of the notification routes.

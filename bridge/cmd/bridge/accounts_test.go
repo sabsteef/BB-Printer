@@ -12,10 +12,10 @@ import (
 	"strings"
 	"testing"
 
-	"lanbridge/internal/api"
-	"lanbridge/internal/auth"
-	"lanbridge/internal/config"
-	"lanbridge/internal/printer"
+	"bbprinter/internal/api"
+	"bbprinter/internal/auth"
+	"bbprinter/internal/config"
+	"bbprinter/internal/printer"
 )
 
 var passwordLine = regexp.MustCompile(`: ([A-Z2-7]{20})\n$`)

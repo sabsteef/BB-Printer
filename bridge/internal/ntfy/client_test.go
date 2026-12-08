@@ -39,7 +39,7 @@ func TestSendPostsHeadersAndAuth(t *testing.T) {
 	srv, got := fakeServer(t, 200)
 	cfg := Settings{Server: srv.URL, Topic: "pb", Token: "tk_secret"}
 	err := NewClient().Send(context.Background(), cfg, Message{
-		Title: "Print klaar", Body: "benchy", Priority: 4, Tags: []string{"white_check_mark"}, Click: "printbridge://printer"})
+		Title: "Print klaar", Body: "benchy", Priority: 4, Tags: []string{"white_check_mark"}, Click: "bbprinter://printer"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -48,7 +48,7 @@ func TestSendPostsHeadersAndAuth(t *testing.T) {
 		t.Fatalf("request = %+v", r)
 	}
 	for k, want := range map[string]string{"Title": "Print klaar", "Priority": "4", "Tags": "white_check_mark",
-		"Click": "printbridge://printer", "Authorization": "Bearer tk_secret"} {
+		"Click": "bbprinter://printer", "Authorization": "Bearer tk_secret"} {
 		if r.header.Get(k) != want {
 			t.Errorf("header %s = %q, want %q", k, r.header.Get(k), want)
 		}

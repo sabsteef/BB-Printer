@@ -4,13 +4,13 @@ import (
 	"context"
 	"log/slog"
 
-	"lanbridge/internal/api"
-	"lanbridge/internal/auth"
-	"lanbridge/internal/config"
-	"lanbridge/internal/liveactivity"
-	"lanbridge/internal/ntfy"
-	"lanbridge/internal/printer"
-	"lanbridge/internal/tlspin"
+	"bbprinter/internal/api"
+	"bbprinter/internal/auth"
+	"bbprinter/internal/config"
+	"bbprinter/internal/liveactivity"
+	"bbprinter/internal/ntfy"
+	"bbprinter/internal/printer"
+	"bbprinter/internal/tlspin"
 )
 
 // deps are the shared services feature backends may use.

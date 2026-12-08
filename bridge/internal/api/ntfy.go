@@ -5,7 +5,7 @@ import (
 	"errors"
 	"net/http"
 
-	"lanbridge/internal/ntfy"
+	"bbprinter/internal/ntfy"
 )
 
 const maxNtfyBody = 4 << 10

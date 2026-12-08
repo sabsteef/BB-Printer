@@ -7,7 +7,7 @@ import (
 	"sync"
 	"time"
 
-	"lanbridge/internal/ftps"
+	"bbprinter/internal/ftps"
 )
 
 // Transfer limits. One FTPS session serves everything, so no single transfer may hold it for long:

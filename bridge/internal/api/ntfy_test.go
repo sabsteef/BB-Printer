@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"lanbridge/internal/ntfy"
-	"lanbridge/internal/printer"
+	"bbprinter/internal/ntfy"
+	"bbprinter/internal/printer"
 )
 
 const ntfySecret = "tk_NTFYSECRETVALUE"

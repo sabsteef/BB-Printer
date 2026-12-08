@@ -112,7 +112,7 @@ func (c *Client) Send(ctx context.Context, cfg Settings, m Message) error {
 		return errors.New("ntfy: invalid request")
 	}
 	h := req.Header
-	h.Set("User-Agent", "printbridge")
+	h.Set("User-Agent", "bbprinter")
 	if m.Title != "" {
 		h.Set("Title", encodeHeader(m.Title))
 	}

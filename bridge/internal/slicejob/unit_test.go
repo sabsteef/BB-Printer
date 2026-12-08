@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"lanbridge/internal/sliceproto"
+	"bbprinter/internal/sliceproto"
 )
 
 func TestChooseEngine(t *testing.T) {

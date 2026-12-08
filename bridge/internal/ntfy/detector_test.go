@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"lanbridge/internal/hms"
-	"lanbridge/internal/printer"
+	"bbprinter/internal/hms"
+	"bbprinter/internal/printer"
 )
 
 func snap(gcode string, extra ...map[string]any) printer.Snapshot {

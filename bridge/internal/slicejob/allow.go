@@ -4,8 +4,8 @@ import (
 	"sort"
 	"strings"
 
-	"lanbridge/internal/sliceproto"
-	"lanbridge/internal/threemf"
+	"bbprinter/internal/sliceproto"
+	"bbprinter/internal/threemf"
 )
 
 // The hard allow-list. The image's manifest is intersected with it; the list here wins (spec section 2).

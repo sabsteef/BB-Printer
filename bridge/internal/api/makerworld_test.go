@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"lanbridge/internal/makerworld"
-	"lanbridge/internal/printer"
+	"bbprinter/internal/makerworld"
+	"bbprinter/internal/printer"
 )
 
 type fakeMW struct {

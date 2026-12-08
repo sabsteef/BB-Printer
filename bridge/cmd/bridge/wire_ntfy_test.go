@@ -5,9 +5,9 @@ import (
 	"log/slog"
 	"testing"
 
-	"lanbridge/internal/config"
-	"lanbridge/internal/ntfy"
-	"lanbridge/internal/printer"
+	"bbprinter/internal/config"
+	"bbprinter/internal/ntfy"
+	"bbprinter/internal/printer"
 )
 
 func TestWireNtfyIsOffWithoutService(t *testing.T) {

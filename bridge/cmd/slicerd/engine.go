@@ -11,7 +11,7 @@ import (
 	"syscall"
 	"time"
 
-	"lanbridge/internal/sliceproto"
+	"bbprinter/internal/sliceproto"
 )
 
 const exportName = "out.3mf" // bare file name: BS and Orca resolve it against --outputdir

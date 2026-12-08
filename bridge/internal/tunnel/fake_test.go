@@ -21,7 +21,7 @@ import (
 	"testing"
 	"time"
 
-	"lanbridge/internal/tlspin"
+	"bbprinter/internal/tlspin"
 )
 
 const testCode = "12345678"

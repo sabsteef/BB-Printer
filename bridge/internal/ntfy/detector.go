@@ -5,8 +5,8 @@ import (
 	"log/slog"
 	"strings"
 
-	"lanbridge/internal/hms"
-	"lanbridge/internal/printer"
+	"bbprinter/internal/hms"
+	"bbprinter/internal/printer"
 )
 
 const queueSize = 32

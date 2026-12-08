@@ -9,11 +9,11 @@ import (
 	"strings"
 	"time"
 
-	"lanbridge/internal/files"
-	"lanbridge/internal/makerworld"
-	"lanbridge/internal/sliceproto"
-	"lanbridge/internal/threemf"
-	"lanbridge/internal/tunnel"
+	"bbprinter/internal/files"
+	"bbprinter/internal/makerworld"
+	"bbprinter/internal/sliceproto"
+	"bbprinter/internal/threemf"
+	"bbprinter/internal/tunnel"
 )
 
 // run executes one job and records its end state. Every file it created is removed on every path.

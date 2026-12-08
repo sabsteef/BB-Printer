@@ -30,7 +30,7 @@ import (
 	"strings"
 	"time"
 
-	"lanbridge/internal/sliceproto"
+	"bbprinter/internal/sliceproto"
 )
 
 // Wall-clock caps per engine (spec section 1).

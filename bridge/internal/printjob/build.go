@@ -8,9 +8,9 @@ import (
 	"strings"
 	"unicode"
 
-	"lanbridge/internal/files"
-	"lanbridge/internal/printer"
-	"lanbridge/internal/threemf"
+	"bbprinter/internal/files"
+	"bbprinter/internal/printer"
+	"bbprinter/internal/threemf"
 )
 
 var gcodeEntry = regexp.MustCompile(`^Metadata/[A-Za-z0-9_.-]{1,64}\.gcode$`)

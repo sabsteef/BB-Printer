@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"lanbridge/internal/config"
+	"bbprinter/internal/config"
 )
 
 const (

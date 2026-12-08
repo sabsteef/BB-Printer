@@ -7,7 +7,7 @@ import (
 	"regexp"
 	"time"
 
-	"lanbridge/internal/auth"
+	"bbprinter/internal/auth"
 )
 
 // DeviceManager lists and revokes registered devices and changes local passwords.

@@ -14,8 +14,8 @@ import (
 	"sync"
 	"time"
 
-	"lanbridge/internal/threemf"
-	"lanbridge/internal/tunnel"
+	"bbprinter/internal/threemf"
+	"bbprinter/internal/tunnel"
 )
 
 // EMMC is the printer's file tunnel (port 6000) for the internal storage. The tunnel can upload and test

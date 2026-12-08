@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"lanbridge/internal/ftps"
+	"bbprinter/internal/ftps"
 )
 
 func TestListFiltersSortsAndClassifies(t *testing.T) {

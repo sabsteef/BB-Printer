@@ -4,8 +4,8 @@ import (
 	"testing"
 	"time"
 
-	"lanbridge/internal/printer"
-	"lanbridge/internal/threemf"
+	"bbprinter/internal/printer"
+	"bbprinter/internal/threemf"
 )
 
 var testNow = time.Unix(1_000_000, 0)

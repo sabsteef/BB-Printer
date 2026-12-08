@@ -13,7 +13,7 @@ import (
 
 	"github.com/jlaffaye/ftp"
 
-	"lanbridge/internal/config"
+	"bbprinter/internal/config"
 )
 
 const (

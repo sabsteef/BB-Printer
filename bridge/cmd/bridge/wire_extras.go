@@ -6,11 +6,11 @@ import (
 	"log/slog"
 	"time"
 
-	"lanbridge/internal/api"
-	"lanbridge/internal/config"
-	"lanbridge/internal/files"
-	"lanbridge/internal/history"
-	"lanbridge/internal/printer"
+	"bbprinter/internal/api"
+	"bbprinter/internal/config"
+	"bbprinter/internal/files"
+	"bbprinter/internal/history"
+	"bbprinter/internal/printer"
 )
 
 // printerOptions exposes the manager's internal send path to the options and calibration endpoints.

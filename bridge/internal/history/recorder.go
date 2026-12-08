@@ -12,7 +12,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"lanbridge/internal/printer"
+	"bbprinter/internal/printer"
 )
 
 // StateSource is the printer state feed. *printer.Store implements it.

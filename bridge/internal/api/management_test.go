@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
-	"lanbridge/internal/auth"
-	"lanbridge/internal/config"
-	"lanbridge/internal/printer"
+	"bbprinter/internal/auth"
+	"bbprinter/internal/config"
+	"bbprinter/internal/printer"
 )
 
 type fakeMgmt struct {

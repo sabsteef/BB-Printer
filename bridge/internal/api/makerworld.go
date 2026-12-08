@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"time"
 
-	"lanbridge/internal/makerworld"
+	"bbprinter/internal/makerworld"
 )
 
 const (

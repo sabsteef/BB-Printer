@@ -1,4 +1,4 @@
-# PrintBridge
+# BB-Printer
 
 An iOS app and a small self-hosted server to use a Bambu Lab H2D in LAN-only / Developer Mode, at home and away, without the Bambu cloud account that the official app needs. The app shows up on the phone as **BB-Printer**.
 
@@ -250,7 +250,7 @@ With a free Apple account the app works for 7 days and must then be installed ag
 On a Mac, in the checkout of this repository, create `ios/Local.xcconfig` (ignored by git):
 
 ```
-APP_BUNDLE_IDENTIFIER = com.yourname.printbridge
+APP_BUNDLE_IDENTIFIER = com.yourname.bbprinter
 DEVELOPMENT_TEAM = ABCDE12345
 ```
 
@@ -260,7 +260,7 @@ Then, in `ios/`:
 xcodegen generate
 ```
 
-Open `PrintBridge.xcodeproj` in Xcode, choose your iPhone and run. The first time, trust your developer profile on the iPhone: Settings, General, VPN & Device Management. The Xcode project is generated and not committed; run `xcodegen generate` again after adding files.
+Open `BBPrinter.xcodeproj` in Xcode, choose your iPhone and run. The first time, trust your developer profile on the iPhone: Settings, General, VPN & Device Management. The Xcode project is generated and not committed; run `xcodegen generate` again after adding files.
 
 #### The wizard
 
@@ -398,8 +398,8 @@ A remote control can start heaters and motors. Do not start a print without know
 | `bridge/cmd/bridge` | The bridge and its commands |
 | `bridge/cmd/slicerd` | Watcher that runs inside the slicer container |
 | `bridge/internal` | Packages: `api`, `auth`, `printer`, `files`, `camera`, `printjob`, `slicejob`, `makerworld`, `hms`, `ntfy` and more |
-| `ios/PrintBridge` | The app, one directory per feature |
-| `ios/PrintBridgeWidgets` | Live Activity |
+| `ios/BBPrinter` | The app, one directory per feature |
+| `ios/BBPrinterWidgets` | Live Activity |
 | `slicer/` | Slicer image |
 
 Needs Go 1.27 and Xcode. Run all checks:

@@ -11,7 +11,7 @@ import (
 	"sync"
 	"testing"
 
-	"lanbridge/internal/config"
+	"bbprinter/internal/config"
 )
 
 type recorder struct {

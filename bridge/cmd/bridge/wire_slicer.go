@@ -5,13 +5,13 @@ import (
 	"os"
 	"path/filepath"
 
-	"lanbridge/internal/api"
-	"lanbridge/internal/config"
-	"lanbridge/internal/files"
-	"lanbridge/internal/makerworld"
-	"lanbridge/internal/slicejob"
-	"lanbridge/internal/sliceproto"
-	"lanbridge/internal/threemf"
+	"bbprinter/internal/api"
+	"bbprinter/internal/config"
+	"bbprinter/internal/files"
+	"bbprinter/internal/makerworld"
+	"bbprinter/internal/slicejob"
+	"bbprinter/internal/sliceproto"
+	"bbprinter/internal/threemf"
 )
 
 // wireSlicer builds "slice and print" on top of the files service. BRIDGE_SLICER_DIR absent means the feature is

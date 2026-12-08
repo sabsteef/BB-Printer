@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"lanbridge/internal/threemf"
+	"bbprinter/internal/threemf"
 )
 
 func TestValidateOK(t *testing.T) {

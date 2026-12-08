@@ -16,7 +16,7 @@ import (
 	"testing"
 	"time"
 
-	"lanbridge/internal/files"
+	"bbprinter/internal/files"
 )
 
 const testSliceInfo = `<?xml version="1.0" encoding="UTF-8"?><config><plate><metadata key="index" value="1"/></plate></config>`

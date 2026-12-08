@@ -14,8 +14,8 @@ import (
 	"slices"
 	"strings"
 
-	"lanbridge/internal/files"
-	"lanbridge/internal/printer"
+	"bbprinter/internal/files"
+	"bbprinter/internal/printer"
 )
 
 const (

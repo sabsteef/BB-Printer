@@ -13,7 +13,7 @@ import (
 	"sync"
 	"time"
 
-	"lanbridge/internal/config"
+	"bbprinter/internal/config"
 )
 
 const usersFile = "users.json"

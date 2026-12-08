@@ -8,7 +8,7 @@ import (
 	"reflect"
 	"testing"
 
-	"lanbridge/internal/printer"
+	"bbprinter/internal/printer"
 )
 
 var (

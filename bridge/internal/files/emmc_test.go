@@ -15,8 +15,8 @@ import (
 	"sync"
 	"testing"
 
-	"lanbridge/internal/threemf"
-	"lanbridge/internal/tunnel"
+	"bbprinter/internal/threemf"
+	"bbprinter/internal/tunnel"
 )
 
 type fakeEMMC struct {

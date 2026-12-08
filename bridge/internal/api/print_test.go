@@ -15,9 +15,9 @@ import (
 	"testing"
 	"time"
 
-	"lanbridge/internal/files"
-	"lanbridge/internal/printer"
-	"lanbridge/internal/threemf"
+	"bbprinter/internal/files"
+	"bbprinter/internal/printer"
+	"bbprinter/internal/threemf"
 )
 
 type fakePrints struct {

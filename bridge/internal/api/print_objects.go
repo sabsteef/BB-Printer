@@ -8,9 +8,9 @@ import (
 	"slices"
 	"strings"
 
-	"lanbridge/internal/files"
-	"lanbridge/internal/printer"
-	"lanbridge/internal/threemf"
+	"bbprinter/internal/files"
+	"bbprinter/internal/printer"
+	"bbprinter/internal/threemf"
 )
 
 const maxSkipBody = 1 << 10

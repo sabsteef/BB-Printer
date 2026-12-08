@@ -22,10 +22,10 @@ import (
 
 	"github.com/jlaffaye/ftp"
 
-	"lanbridge/internal/files"
-	"lanbridge/internal/ftps"
-	"lanbridge/internal/printer"
-	"lanbridge/internal/threemf"
+	"bbprinter/internal/files"
+	"bbprinter/internal/ftps"
+	"bbprinter/internal/printer"
+	"bbprinter/internal/threemf"
 )
 
 // memClient is a tiny in-memory printer storage.

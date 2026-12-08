@@ -18,8 +18,8 @@ import (
 
 	"github.com/jlaffaye/ftp"
 
-	"lanbridge/internal/ftps"
-	"lanbridge/internal/threemf"
+	"bbprinter/internal/ftps"
+	"bbprinter/internal/threemf"
 )
 
 const sliceInfo = `<?xml version="1.0" encoding="UTF-8"?>

@@ -11,7 +11,7 @@ import (
 	"strconv"
 	"strings"
 
-	"lanbridge/internal/threemf"
+	"bbprinter/internal/threemf"
 )
 
 // PrinterModelID is the id the H2D reports in a GUI-made slice_info.config (spike 2; LIVE: firmware acceptance

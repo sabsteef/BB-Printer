@@ -4,7 +4,7 @@ import (
 	"errors"
 	"net/http"
 
-	"lanbridge/internal/printer"
+	"bbprinter/internal/printer"
 )
 
 // Stable machine-readable error codes. Clients switch on these, never on the message.

@@ -13,8 +13,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"lanbridge/internal/ftps"
-	"lanbridge/internal/threemf"
+	"bbprinter/internal/ftps"
+	"bbprinter/internal/threemf"
 )
 
 // Upload job states.

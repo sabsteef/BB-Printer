@@ -17,7 +17,7 @@ import (
 	"testing"
 	"time"
 
-	"lanbridge/internal/tlspin"
+	"bbprinter/internal/tlspin"
 )
 
 func selfSigned(t *testing.T, cn string) tls.Certificate {

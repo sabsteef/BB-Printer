@@ -3,10 +3,10 @@ package main
 import (
 	"context"
 
-	"lanbridge/internal/api"
-	"lanbridge/internal/config"
-	"lanbridge/internal/files"
-	"lanbridge/internal/printer"
+	"bbprinter/internal/api"
+	"bbprinter/internal/config"
+	"bbprinter/internal/files"
+	"bbprinter/internal/printer"
 )
 
 // printService joins the file backend (3MF metadata) and the printer session (project_file).

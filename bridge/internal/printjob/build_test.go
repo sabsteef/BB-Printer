@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"lanbridge/internal/printer"
-	"lanbridge/internal/threemf"
+	"bbprinter/internal/printer"
+	"bbprinter/internal/threemf"
 )
 
 var update = flag.Bool("update", false, "rewrite golden files")

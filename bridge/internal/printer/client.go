@@ -17,7 +17,7 @@ import (
 
 	mqtt "github.com/eclipse/paho.mqtt.golang"
 
-	"lanbridge/internal/config"
+	"bbprinter/internal/config"
 )
 
 const (
@@ -397,5 +397,5 @@ func randomClientID() (string, error) {
 	if _, err := rand.Read(b); err != nil {
 		return "", fmt.Errorf("client id: %w", err)
 	}
-	return "lanbridge-" + hex.EncodeToString(b), nil
+	return "bbprinter-" + hex.EncodeToString(b), nil
 }

@@ -3,7 +3,7 @@ package printer
 import (
 	"strconv"
 
-	"lanbridge/internal/hms"
+	"bbprinter/internal/hms"
 )
 
 // --- Report access and preconditions -------------------------------------------------------

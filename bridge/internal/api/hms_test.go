@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
-	"lanbridge/internal/config"
-	"lanbridge/internal/hms"
-	"lanbridge/internal/printer"
+	"bbprinter/internal/config"
+	"bbprinter/internal/hms"
+	"bbprinter/internal/printer"
 )
 
 type fakeTexts struct{ calls []string }

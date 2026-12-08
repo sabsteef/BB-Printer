@@ -12,9 +12,9 @@ import (
 	"sync"
 	"time"
 
-	"lanbridge/internal/files"
-	"lanbridge/internal/sliceproto"
-	"lanbridge/internal/threemf"
+	"bbprinter/internal/files"
+	"bbprinter/internal/sliceproto"
+	"bbprinter/internal/threemf"
 )
 
 // Job states, in order.

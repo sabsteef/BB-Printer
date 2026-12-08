@@ -4,7 +4,7 @@ import (
 	"strconv"
 	"time"
 
-	"lanbridge/internal/hms"
+	"bbprinter/internal/hms"
 )
 
 // Content-state values of the contract (notes/architecture/2026-11-30-live-activity-push.md).

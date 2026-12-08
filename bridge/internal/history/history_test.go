@@ -9,7 +9,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"lanbridge/internal/printer"
+	"bbprinter/internal/printer"
 )
 
 var t0 = time.Date(2026, 11, 30, 10, 0, 0, 0, time.UTC)

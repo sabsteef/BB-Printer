@@ -10,7 +10,7 @@ import (
 	"text/tabwriter"
 	"time"
 
-	"lanbridge/internal/auth"
+	"bbprinter/internal/auth"
 )
 
 const accountUsage = `usage:

@@ -20,8 +20,8 @@ import (
 
 	"github.com/jlaffaye/ftp"
 
-	"lanbridge/internal/ftps"
-	"lanbridge/internal/threemf"
+	"bbprinter/internal/ftps"
+	"bbprinter/internal/threemf"
 )
 
 const (

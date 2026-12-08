@@ -9,9 +9,9 @@ import (
 	"sync"
 	"time"
 
-	"lanbridge/internal/files"
-	"lanbridge/internal/printer"
-	"lanbridge/internal/printjob"
+	"bbprinter/internal/files"
+	"bbprinter/internal/printer"
+	"bbprinter/internal/printjob"
 )
 
 const (

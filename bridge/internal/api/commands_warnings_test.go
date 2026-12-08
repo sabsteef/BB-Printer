@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"lanbridge/internal/printer"
+	"bbprinter/internal/printer"
 )
 
 type warnFake struct {

@@ -3,7 +3,7 @@ package main
 import (
 	"testing"
 
-	"lanbridge/internal/printer"
+	"bbprinter/internal/printer"
 )
 
 func TestStoragePresentReadsSdcardFlag(t *testing.T) {

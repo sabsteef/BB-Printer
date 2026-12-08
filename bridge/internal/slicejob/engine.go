@@ -1,7 +1,7 @@
 package slicejob
 
 import (
-	"lanbridge/internal/sliceproto"
+	"bbprinter/internal/sliceproto"
 )
 
 // MaxFilaments is the v1 colour limit (spec section 4).

@@ -8,8 +8,8 @@ import (
 	"regexp"
 	"strconv"
 
-	"lanbridge/internal/auth"
-	"lanbridge/internal/printer"
+	"bbprinter/internal/auth"
+	"bbprinter/internal/printer"
 )
 
 // Authenticator is the login and device-credential backend. *auth.Service implements it.
@@ -27,7 +27,7 @@ type Authenticator interface {
 
 const (
 	maxAuthBody     = 1 << 10
-	ssoCallbackBase = "printbridge://sso"
+	ssoCallbackBase = "bbprinter://sso"
 )
 
 var (

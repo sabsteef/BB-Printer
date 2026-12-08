@@ -1,4 +1,4 @@
-name: PrintBridge
+name: BBPrinter
 options:
   bundleIdPrefix: com.example
   deploymentTarget:
@@ -16,12 +16,12 @@ settings:
     LOCALIZATION_PREFERS_STRING_CATALOGS: YES
     STRING_CATALOG_GENERATE_SYMBOLS: NO
 targets:
-  PrintBridge:
+  BBPrinter:
     type: application
     platform: iOS
-    sources: [PrintBridge, Shared]
+    sources: [BBPrinter, Shared]
     dependencies:
-      - target: PrintBridgeWidgets
+      - target: BBPrinterWidgets
         embed: true
     configFiles:
       Debug: Base.xcconfig
@@ -46,24 +46,24 @@ targets:
         Release:
           APS_ENVIRONMENT: production
     info:
-      path: PrintBridge/Info.plist
+      path: BBPrinter/Info.plist
       properties:
-        # Deep links such as printbridge://alerts (notification taps) open the app on a tab.
+        # Deep links such as bbprinter://alerts (notification taps) open the app on a tab.
         CFBundleURLTypes:
-          - CFBundleURLName: com.example.printbridge
-            CFBundleURLSchemes: [printbridge]
+          - CFBundleURLName: com.example.bbprinter
+            CFBundleURLSchemes: [bbprinter]
         NSSupportsLiveActivities: true
         # Signing team, read at runtime to prefill the APNs form (empty without Local.xcconfig).
-        PrintBridgeTeamID: $(DEVELOPMENT_TEAM)
+        BBPrinterTeamID: $(DEVELOPMENT_TEAM)
         # Plain HTTP only to local addresses (dev bridge / LAN fallback); everything else needs HTTPS.
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
         NSLocalNetworkUsageDescription: BB-Printer connects to the bridge on your home network.
         NSFaceIDUsageDescription: BB-Printer asks for Face ID before it copies the pairing code.
-  PrintBridgeWidgets:
+  BBPrinterWidgets:
     type: app-extension
     platform: iOS
-    sources: [PrintBridgeWidgets, Shared]
+    sources: [BBPrinterWidgets, Shared]
     configFiles:
       Debug: Base.xcconfig
       Release: Base.xcconfig
@@ -78,35 +78,35 @@ targets:
         MARKETING_VERSION: "1.0"
         TARGETED_DEVICE_FAMILY: "1,2"
     info:
-      path: PrintBridgeWidgets/Info.plist
+      path: BBPrinterWidgets/Info.plist
       properties:
         CFBundleShortVersionString: "1.0"
         CFBundleVersion: "1"
         NSSupportsLiveActivities: true
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
-  PrintBridgeTests:
+  BBPrinterTests:
     type: bundle.unit-test
     platform: iOS
-    sources: [PrintBridgeTests]
+    sources: [BBPrinterTests]
     dependencies:
-      - target: PrintBridge
+      - target: BBPrinter
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
 schemes:
-  PrintBridge:
+  BBPrinter:
     build:
       targets:
-        PrintBridge: all
-        PrintBridgeWidgets: all
-        PrintBridgeTests: [test]
+        BBPrinter: all
+        BBPrinterWidgets: all
+        BBPrinterTests: [test]
     run:
       config: Debug
     test:
       config: Debug
       language: en
       region: US
-      targets: [PrintBridgeTests]
+      targets: [BBPrinterTests]
     archive:
       config: Release

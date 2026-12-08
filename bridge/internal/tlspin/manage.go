@@ -11,7 +11,7 @@ import (
 	"regexp"
 	"strings"
 
-	"lanbridge/internal/config"
+	"bbprinter/internal/config"
 )
 
 // ErrFingerprintMismatch reports a peer whose certificate is not the one the caller expected.

@@ -17,10 +17,10 @@ import (
 	"testing"
 	"time"
 
-	"lanbridge/internal/files"
-	"lanbridge/internal/makerworld"
-	"lanbridge/internal/sliceproto"
-	"lanbridge/internal/threemf"
+	"bbprinter/internal/files"
+	"bbprinter/internal/makerworld"
+	"bbprinter/internal/sliceproto"
+	"bbprinter/internal/threemf"
 )
 
 func testManifest() sliceproto.Manifest {

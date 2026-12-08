@@ -7,7 +7,7 @@ import (
 	"regexp"
 	"strings"
 
-	"lanbridge/internal/threemf"
+	"bbprinter/internal/threemf"
 )
 
 // The printer cannot list, read or download eMMC model files (notes/2026-11-30-port6000-file-tunnel.md), so the

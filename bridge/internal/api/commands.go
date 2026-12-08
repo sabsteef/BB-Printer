@@ -7,7 +7,7 @@ import (
 	"io"
 	"net/http"
 
-	"lanbridge/internal/printer"
+	"bbprinter/internal/printer"
 )
 
 // warnSender is a Sender that returns the warnings built from the snapshot its checks ran on.

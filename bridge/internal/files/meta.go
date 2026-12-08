@@ -11,8 +11,8 @@ import (
 
 	"github.com/jlaffaye/ftp"
 
-	"lanbridge/internal/ftps"
-	"lanbridge/internal/threemf"
+	"bbprinter/internal/ftps"
+	"bbprinter/internal/threemf"
 )
 
 // FileMeta is the metadata response: the parsed 3MF plus the file name.

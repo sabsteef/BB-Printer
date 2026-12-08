@@ -64,7 +64,7 @@ func TestNormalizeServer(t *testing.T) {
 func str(s string) *string { return &s }
 
 func TestInputApply(t *testing.T) {
-	base := Input{Server: "https://ntfy.example.com", Topic: "printbridge_ab-1", DefaultPriority: 3}
+	base := Input{Server: "https://ntfy.example.com", Topic: "bbprinter_ab-1", DefaultPriority: 3}
 	prev := Settings{Server: base.Server, Token: "tk_old"}
 
 	kept, err := base.apply(prev)

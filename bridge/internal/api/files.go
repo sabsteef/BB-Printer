@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"lanbridge/internal/files"
+	"bbprinter/internal/files"
 )
 
 const (

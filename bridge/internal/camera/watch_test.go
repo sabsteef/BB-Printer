@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"lanbridge/internal/config"
+	"bbprinter/internal/config"
 )
 
 // A go2rtc that restarted (empty stream list) gets the printer stream back without a bridge restart.

@@ -5,8 +5,8 @@ import (
 	"math"
 	"time"
 
-	"lanbridge/internal/printer"
-	"lanbridge/internal/threemf"
+	"bbprinter/internal/printer"
+	"bbprinter/internal/threemf"
 )
 
 // modelByPrefix maps the first three serial characters to the printer_model_id a sliced 3MF carries.

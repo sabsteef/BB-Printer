@@ -59,10 +59,10 @@ const ssoAUD = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
 
 func TestFromEnvSSO(t *testing.T) {
 	cfg, err := FromEnv(envFrom(map[string]string{
-		"BRIDGE_SSO_TEAM_DOMAIN": "My-Team.cloudflareaccess.com", "BRIDGE_SSO_AUD": ssoAUD, "BRIDGE_SSO_GROUP": "printbridge",
+		"BRIDGE_SSO_TEAM_DOMAIN": "My-Team.cloudflareaccess.com", "BRIDGE_SSO_AUD": ssoAUD, "BRIDGE_SSO_GROUP": "bbprinter",
 		"BRIDGE_SSO_IDP_ID": "idp-1",
 	}))
-	if err != nil || cfg.SSO == nil || cfg.SSO.TeamDomain != "my-team.cloudflareaccess.com" || cfg.SSO.Group != "printbridge" ||
+	if err != nil || cfg.SSO == nil || cfg.SSO.TeamDomain != "my-team.cloudflareaccess.com" || cfg.SSO.Group != "bbprinter" ||
 		cfg.SSO.IdPID != "idp-1" || cfg.SSO.GroupClaim != "groups" {
 		t.Fatalf("sso not parsed: %+v %v", cfg.SSO, err)
 	}

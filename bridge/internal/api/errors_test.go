@@ -6,7 +6,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"lanbridge/internal/printer"
+	"bbprinter/internal/printer"
 )
 
 func decodeError(t *testing.T, rec *httptest.ResponseRecorder) errorBody {

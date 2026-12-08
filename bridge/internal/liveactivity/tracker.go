@@ -8,8 +8,8 @@ import (
 	"sync"
 	"time"
 
-	"lanbridge/internal/apns"
-	"lanbridge/internal/printer"
+	"bbprinter/internal/apns"
+	"bbprinter/internal/printer"
 )
 
 const (

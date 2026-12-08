@@ -3,7 +3,7 @@ package api
 import (
 	"net/http"
 
-	"lanbridge/internal/printer"
+	"bbprinter/internal/printer"
 )
 
 // AMS user settings and camera settings. They ride on the options backend (SendInternal, control guard on POST).

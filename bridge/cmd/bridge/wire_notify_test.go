@@ -12,12 +12,12 @@ import (
 	"strings"
 	"testing"
 
-	"lanbridge/internal/api"
-	"lanbridge/internal/apns"
-	"lanbridge/internal/auth"
-	"lanbridge/internal/config"
-	"lanbridge/internal/liveactivity"
-	"lanbridge/internal/printer"
+	"bbprinter/internal/api"
+	"bbprinter/internal/apns"
+	"bbprinter/internal/auth"
+	"bbprinter/internal/config"
+	"bbprinter/internal/liveactivity"
+	"bbprinter/internal/printer"
 )
 
 func testP8(t *testing.T) string {

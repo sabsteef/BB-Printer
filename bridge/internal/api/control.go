@@ -7,7 +7,7 @@ import (
 	"net/http"
 	"strings"
 
-	"lanbridge/internal/auth"
+	"bbprinter/internal/auth"
 )
 
 // deviceTokenHeader carries the per-device credential on mutating requests.

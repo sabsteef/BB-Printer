@@ -12,8 +12,8 @@ import (
 
 	mqtt "github.com/eclipse/paho.mqtt.golang"
 
-	"lanbridge/internal/config"
-	"lanbridge/internal/tlspin"
+	"bbprinter/internal/config"
+	"bbprinter/internal/tlspin"
 )
 
 const (

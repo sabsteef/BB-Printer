@@ -1,4 +1,4 @@
-module lanbridge
+module bbprinter
 
 go 1.27.0
 

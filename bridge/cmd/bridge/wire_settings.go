@@ -3,8 +3,8 @@ package main
 import (
 	"context"
 
-	"lanbridge/internal/api"
-	"lanbridge/internal/config"
+	"bbprinter/internal/api"
+	"bbprinter/internal/config"
 )
 
 // wireSettings returns nil while the feature is not built, which keeps its routes off.

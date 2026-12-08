@@ -15,8 +15,8 @@ import (
 	"time"
 	"unicode"
 
-	"lanbridge/internal/files"
-	"lanbridge/internal/threemf"
+	"bbprinter/internal/files"
+	"bbprinter/internal/threemf"
 )
 
 const (

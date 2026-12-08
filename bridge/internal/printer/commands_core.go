@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	"lanbridge/internal/hms"
+	"bbprinter/internal/hms"
 )
 
 const (

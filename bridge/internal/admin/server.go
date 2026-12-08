@@ -13,8 +13,8 @@ import (
 	"sync"
 	"time"
 
-	"lanbridge/internal/auth"
-	"lanbridge/internal/config"
+	"bbprinter/internal/auth"
+	"bbprinter/internal/config"
 )
 
 const (

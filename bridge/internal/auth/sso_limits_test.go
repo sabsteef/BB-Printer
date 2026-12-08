@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"lanbridge/internal/config"
+	"bbprinter/internal/config"
 )
 
 type ssoFixture struct {

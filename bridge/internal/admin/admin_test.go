@@ -14,8 +14,8 @@ import (
 	"testing"
 	"time"
 
-	"lanbridge/internal/auth"
-	"lanbridge/internal/config"
+	"bbprinter/internal/auth"
+	"bbprinter/internal/config"
 )
 
 const password = "a-long-admin-passphrase"

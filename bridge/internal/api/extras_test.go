@@ -10,9 +10,9 @@ import (
 	"testing"
 	"time"
 
-	"lanbridge/internal/files"
-	"lanbridge/internal/history"
-	"lanbridge/internal/printer"
+	"bbprinter/internal/files"
+	"bbprinter/internal/history"
+	"bbprinter/internal/printer"
 )
 
 type fakeOptions struct {

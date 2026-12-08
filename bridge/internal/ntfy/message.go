@@ -5,7 +5,7 @@ import (
 	"strings"
 	"time"
 
-	"lanbridge/internal/hms"
+	"bbprinter/internal/hms"
 )
 
 // Kind names an event; the values are the keys of Events in the settings API.
@@ -106,7 +106,7 @@ var messageTexts = map[string]texts{
 func (e Event) build(def int, lang string) Message {
 	t := messageTexts[NormalizeLang(lang)]
 	job := truncate(e.Job, maxJobRunes)
-	m := Message{Priority: def, Click: "printbridge://printer", Body: job}
+	m := Message{Priority: def, Click: "bbprinter://printer", Body: job}
 	switch e.Kind {
 	case KindPrintStarted:
 		m.Title, m.Tags = t.started, []string{"arrow_forward"}
@@ -120,25 +120,25 @@ func (e Event) build(def int, lang string) Message {
 	case KindPrintPaused:
 		m.Title, m.Tags = t.paused, []string{"pause_button"}
 	case KindHMSError:
-		m.Title, m.Tags, m.Click, m.Priority = t.hmsError, []string{"rotating_light"}, "printbridge://alerts", prioImportant
+		m.Title, m.Tags, m.Click, m.Priority = t.hmsError, []string{"rotating_light"}, "bbprinter://alerts", prioImportant
 		if e.Severity == hms.SeverityFatal {
 			m.Priority = prioCritical
 		}
 		m.Body = codeText(e, t)
 	case KindHMSWarning:
-		m.Title, m.Tags, m.Click = t.hmsWarning, []string{"warning"}, "printbridge://alerts"
+		m.Title, m.Tags, m.Click = t.hmsWarning, []string{"warning"}, "bbprinter://alerts"
 		m.Body = codeText(e, t)
 	case KindFilamentRunout:
 		m.Title, m.Tags, m.Priority = t.runout, []string{"warning"}, prioImportant
 		m.Body = codeText(e, t)
 	case KindNewDevice:
-		m.Title, m.Tags, m.Click, m.Priority = t.newDevice, []string{"iphone", "lock"}, "printbridge://settings", prioImportant
+		m.Title, m.Tags, m.Click, m.Priority = t.newDevice, []string{"iphone", "lock"}, "bbprinter://settings", prioImportant
 		m.Body = t.deviceLabel + job
 		if job == "" {
 			m.Body = t.newDeviceBody
 		}
 	case KindLockout:
-		m.Title, m.Tags, m.Click, m.Priority = t.lockout, []string{"lock"}, "printbridge://settings", prioCritical
+		m.Title, m.Tags, m.Click, m.Priority = t.lockout, []string{"lock"}, "bbprinter://settings", prioCritical
 		m.Body = t.lockoutBody
 		if mins := int(e.LockedFor.Round(time.Minute) / time.Minute); mins > 0 {
 			m.Body = fmt.Sprintf(t.lockoutFor, mins)
@@ -162,7 +162,7 @@ func codeText(e Event, t texts) string {
 func testMessage(def int, lang string) Message {
 	t := messageTexts[NormalizeLang(lang)]
 	return Message{Title: t.test, Body: t.testBody, Priority: def,
-		Tags: []string{"bell"}, Click: "printbridge://settings"}
+		Tags: []string{"bell"}, Click: "bbprinter://settings"}
 }
 
 // truncate cuts s to n runes after dropping control characters.

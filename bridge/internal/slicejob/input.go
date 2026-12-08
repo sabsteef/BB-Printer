@@ -11,8 +11,8 @@ import (
 	"time"
 	"unicode"
 
-	"lanbridge/internal/sliceproto"
-	"lanbridge/internal/threemf"
+	"bbprinter/internal/sliceproto"
+	"bbprinter/internal/threemf"
 )
 
 const (

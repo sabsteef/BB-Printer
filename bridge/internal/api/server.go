@@ -8,9 +8,9 @@ import (
 	"net/http"
 	"time"
 
-	"lanbridge/internal/config"
-	"lanbridge/internal/hms"
-	"lanbridge/internal/printer"
+	"bbprinter/internal/config"
+	"bbprinter/internal/hms"
+	"bbprinter/internal/printer"
 )
 
 const (

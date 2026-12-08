@@ -14,10 +14,10 @@ import (
 	"strconv"
 	"time"
 
-	"lanbridge/internal/config"
-	"lanbridge/internal/ftps"
-	"lanbridge/internal/printer"
-	"lanbridge/internal/tlspin"
+	"bbprinter/internal/config"
+	"bbprinter/internal/ftps"
+	"bbprinter/internal/printer"
+	"bbprinter/internal/tlspin"
 )
 
 const (
@@ -129,7 +129,7 @@ func probeRTSPS(host string, tlsCfg *tls.Config, out io.Writer) error {
 	}
 	defer conn.Close()
 	_ = conn.SetDeadline(time.Now().Add(dialTimeout))
-	req := fmt.Sprintf("OPTIONS rtsps://%s:322%s RTSP/1.0\r\nCSeq: 1\r\nUser-Agent: lanbridge-probe\r\n\r\n", host, rtspPath)
+	req := fmt.Sprintf("OPTIONS rtsps://%s:322%s RTSP/1.0\r\nCSeq: 1\r\nUser-Agent: bbprinter-probe\r\n\r\n", host, rtspPath)
 	if _, err := io.WriteString(conn, req); err != nil {
 		return fmt.Errorf("write: %w", err)
 	}

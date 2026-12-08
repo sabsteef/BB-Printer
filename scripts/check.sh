@@ -16,6 +16,6 @@ go test -race ./...
 
 cd "$root/ios"
 xcodegen generate --quiet
-xcodebuild -project PrintBridge.xcodeproj -scheme PrintBridge \
+xcodebuild -project BBPrinter.xcodeproj -scheme BBPrinter \
 	-destination "platform=iOS Simulator,name=$simulator" \
-	-derivedDataPath "${TMPDIR:-/tmp}/printbridge-check-dd" -quiet test
+	-derivedDataPath "${TMPDIR:-/tmp}/bbprinter-check-dd" -quiet test

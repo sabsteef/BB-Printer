@@ -1,4 +1,4 @@
-// Draws the PrintBridge app icon (original artwork) to a 1024x1024 PNG.
+// Draws the BBPrinter app icon (original artwork) to a 1024x1024 PNG.
 // Usage: swift ios/tools/make-app-icon.swift <output.png>
 import AppKit
 

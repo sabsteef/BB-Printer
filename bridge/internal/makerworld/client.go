@@ -143,7 +143,7 @@ func (c *client) send(ctx context.Context, method, rawURL string, body []byte, a
 	if err != nil {
 		return nil, ErrUpstream
 	}
-	req.Header.Set("User-Agent", "PrintBridge")
+	req.Header.Set("User-Agent", "BBPrinter")
 	if body != nil {
 		req.Header.Set("Content-Type", "application/json")
 	}

@@ -8,10 +8,10 @@ import (
 	"path/filepath"
 	"testing"
 
-	"lanbridge/internal/admin"
-	"lanbridge/internal/auth"
-	"lanbridge/internal/config"
-	"lanbridge/internal/printer"
+	"bbprinter/internal/admin"
+	"bbprinter/internal/auth"
+	"bbprinter/internal/config"
+	"bbprinter/internal/printer"
 )
 
 func TestAdminServerIsOffUnlessConfigured(t *testing.T) {

@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"time"
 
-	"lanbridge/internal/files"
-	"lanbridge/internal/history"
+	"bbprinter/internal/files"
+	"bbprinter/internal/history"
 )
 
 // HistoryService backs GET /api/v1/history. Thumbnail answers from the files cache only when the printer is idle.

@@ -5,11 +5,11 @@ import (
 	"errors"
 	"log/slog"
 
-	"lanbridge/internal/api"
-	"lanbridge/internal/apns"
-	"lanbridge/internal/auth"
-	"lanbridge/internal/config"
-	"lanbridge/internal/liveactivity"
+	"bbprinter/internal/api"
+	"bbprinter/internal/apns"
+	"bbprinter/internal/auth"
+	"bbprinter/internal/config"
+	"bbprinter/internal/liveactivity"
 )
 
 // printerLabel names the printer in the activity; the bridge serves a single H2D.

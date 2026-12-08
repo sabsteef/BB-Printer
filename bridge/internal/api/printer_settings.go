@@ -7,9 +7,9 @@ import (
 	"strings"
 	"time"
 
-	"lanbridge/internal/config"
-	"lanbridge/internal/printer"
-	"lanbridge/internal/tlspin"
+	"bbprinter/internal/config"
+	"bbprinter/internal/printer"
+	"bbprinter/internal/tlspin"
 )
 
 // Reasons refining invalid_request, conflict and printer_unavailable answers of the printer routes.

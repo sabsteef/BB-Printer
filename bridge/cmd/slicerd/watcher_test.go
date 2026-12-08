@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"lanbridge/internal/sliceproto"
+	"bbprinter/internal/sliceproto"
 )
 
 type env struct {

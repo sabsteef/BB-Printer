@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"lanbridge/internal/auth"
+	"bbprinter/internal/auth"
 )
 
 type device struct{ ID, Name, User, LastSeen string }

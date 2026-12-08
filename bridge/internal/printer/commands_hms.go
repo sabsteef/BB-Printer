@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	"lanbridge/internal/hms"
+	"bbprinter/internal/hms"
 )
 
 // Non-public HMS follow-up actions. Only POST /api/v1/hms/actions reaches them, via SendInternal.

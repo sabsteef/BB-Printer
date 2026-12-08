@@ -18,14 +18,14 @@ import (
 	"testing"
 	"time"
 
-	"lanbridge/internal/config"
+	"bbprinter/internal/config"
 )
 
 const (
 	testTeam   = "team.cloudflareaccess.com"
 	testAUD    = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
 	otherAUD   = "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
-	testGroup  = "printbridge-operators"
+	testGroup  = "bbprinter-operators"
 	testIdP    = "11111111-2222-3333-4444-555555555555"
 	testNonce  = "nonce-nonce-nonce-0123456789"
 	otherNonce = "other-nonce-other-0123456789"

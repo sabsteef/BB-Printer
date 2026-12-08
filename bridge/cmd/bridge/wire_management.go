@@ -1,8 +1,8 @@
 package main
 
 import (
-	"lanbridge/internal/api"
-	"lanbridge/internal/printer"
+	"bbprinter/internal/api"
+	"bbprinter/internal/printer"
 )
 
 // wirePrinterCheck builds the connection tester behind POST /api/v1/printer/check; nil without a pin store.

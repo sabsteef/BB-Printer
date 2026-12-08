@@ -3,7 +3,7 @@ package slicejob
 import (
 	"regexp"
 
-	"lanbridge/internal/printer"
+	"bbprinter/internal/printer"
 )
 
 // The slicer writes the filament preset's colour into slice_info; the file detail should show the spool the user

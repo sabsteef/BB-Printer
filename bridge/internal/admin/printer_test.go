@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"lanbridge/internal/config"
-	"lanbridge/internal/printer"
+	"bbprinter/internal/config"
+	"bbprinter/internal/printer"
 )
 
 type fakePrinter struct {

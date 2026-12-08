@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"sync"
 
-	"lanbridge/internal/config"
+	"bbprinter/internal/config"
 )
 
 var ErrNotConfigured = errors.New("no printer configured")

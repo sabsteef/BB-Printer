@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"lanbridge/internal/ftps"
+	"bbprinter/internal/ftps"
 )
 
 // fakeClock is a manually advanced clock for the service's rate and expiry logic.

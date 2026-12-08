@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 
-	"lanbridge/internal/printer"
+	"bbprinter/internal/printer"
 )
 
 const maxOptionsBody = 512

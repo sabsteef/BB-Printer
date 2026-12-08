@@ -12,10 +12,10 @@ import (
 	"path/filepath"
 	"time"
 
-	"lanbridge/internal/admin"
-	"lanbridge/internal/auth"
-	"lanbridge/internal/config"
-	"lanbridge/internal/printer"
+	"bbprinter/internal/admin"
+	"bbprinter/internal/auth"
+	"bbprinter/internal/config"
+	"bbprinter/internal/printer"
 )
 
 // restartDelay lets the page's answer reach the browser before the process stops.

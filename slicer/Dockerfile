@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # NAS slicer image (phase P0). Build from the REPO ROOT:
-#   docker build -f slicer/Dockerfile -t printbridge-slicer:local .
+#   docker build -f slicer/Dockerfile -t bbprinter-slicer:local .
 # No binary, preset or AppImage is stored in git:
 # everything is fetched here at build time and checked against the pins below.
 

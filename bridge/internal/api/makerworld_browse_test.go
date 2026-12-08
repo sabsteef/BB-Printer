@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"lanbridge/internal/makerworld"
-	"lanbridge/internal/printer"
+	"bbprinter/internal/makerworld"
+	"bbprinter/internal/printer"
 )
 
 type fakeBrowse struct {

@@ -16,8 +16,8 @@ import (
 	"testing"
 	"time"
 
-	"lanbridge/internal/auth"
-	"lanbridge/internal/hms"
+	"bbprinter/internal/auth"
+	"bbprinter/internal/hms"
 )
 
 const secretToken = "tk_SUPERSECRET"

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"lanbridge/internal/tlspin"
+	"bbprinter/internal/tlspin"
 )
 
 func TestHostileChunkSizeIsRefused(t *testing.T) {

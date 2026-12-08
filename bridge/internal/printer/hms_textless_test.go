@@ -3,7 +3,7 @@ package printer
 import (
 	"testing"
 
-	"lanbridge/internal/hms"
+	"bbprinter/internal/hms"
 )
 
 func TestTextlessMessageDoesNotBlockAPrint(t *testing.T) {

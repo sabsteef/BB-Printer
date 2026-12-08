@@ -11,8 +11,8 @@ import json, sys, pathlib
 
 root = pathlib.Path(__file__).resolve().parent
 frag_dir = root / "i18n"
-out = {"app": root.parent / "PrintBridge/Localizable.xcstrings",
-       "widget": root.parent / "PrintBridgeWidgets/Localizable.xcstrings"}
+out = {"app": root.parent / "BBPrinter/Localizable.xcstrings",
+       "widget": root.parent / "BBPrinterWidgets/Localizable.xcstrings"}
 
 def unit(v):
     return {"stringUnit": {"state": "translated", "value": v}}

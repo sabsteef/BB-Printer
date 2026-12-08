@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"lanbridge/internal/hms"
+	"bbprinter/internal/hms"
 )
 
 // Tray states of print.ams.ams[].tray[].state that mean a spool is loaded (protocol note, LIVE-confirm).

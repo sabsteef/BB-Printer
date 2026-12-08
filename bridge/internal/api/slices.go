@@ -10,8 +10,8 @@ import (
 	"strconv"
 	"time"
 
-	"lanbridge/internal/slicejob"
-	"lanbridge/internal/sliceproto"
+	"bbprinter/internal/slicejob"
+	"bbprinter/internal/sliceproto"
 )
 
 const (

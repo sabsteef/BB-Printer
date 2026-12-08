@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"lanbridge/internal/auth"
-	"lanbridge/internal/printer"
+	"bbprinter/internal/auth"
+	"bbprinter/internal/printer"
 )
 
 func newGuardServer(t *testing.T, fa *fakeAuth) *server {
@@ -285,7 +285,7 @@ func TestSSOStart(t *testing.T) {
 		code     string
 		location string
 	}{
-		{"ok", "challenge=" + validChallenge + "&state=abc_DEF-1&nonce=" + validNonce, nil, 302, "", "printbridge://sso?code=code123&state=abc_DEF-1"},
+		{"ok", "challenge=" + validChallenge + "&state=abc_DEF-1&nonce=" + validNonce, nil, 302, "", "bbprinter://sso?code=code123&state=abc_DEF-1"},
 		{"short challenge", "challenge=abc&state=s&nonce=" + validNonce, nil, 400, codeInvalidRequest, ""},
 		{"missing state", "challenge=" + validChallenge + "&nonce=" + validNonce, nil, 400, codeInvalidRequest, ""},
 		{"state with injection", "challenge=" + validChallenge + "&state=a%26code%3Dx&nonce=" + validNonce, nil, 400, codeInvalidRequest, ""},

@@ -2,13 +2,13 @@
 # Manual NAS smoke test for the slicer image (phase P0). Run from the repo root on the Docker host:
 #   slicer/smoke.sh                 build + test
 #   SKIP_BUILD=1 slicer/smoke.sh    test an existing image
-#   IMAGE=name:tag                  default printbridge-slicer:local
+#   IMAGE=name:tag                  default bbprinter-slicer:local
 # Needs only docker + a POSIX shell. Slices a generated cube with both engines, network none,
 # the same isolation flags as bridge/docker-compose.yml, then checks `docker inspect`.
 # Never touches other containers; removes its own temp dir and container. No printer, no credentials.
 set -eu
 
-IMAGE=${IMAGE:-printbridge-slicer:local}
+IMAGE=${IMAGE:-bbprinter-slicer:local}
 FAILS=0
 ok()   { echo "ok   $*"; }
 fail() { echo "FAIL $*"; FAILS=$((FAILS + 1)); }

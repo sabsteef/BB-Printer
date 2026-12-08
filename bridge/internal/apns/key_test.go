@@ -40,7 +40,7 @@ func TestSettingsValidateAndHosts(t *testing.T) {
 	if err := s.Validate(); err != nil {
 		t.Fatal(err)
 	}
-	if s.Topic() != "com.example.printbridge.push-type.liveactivity" {
+	if s.Topic() != "com.example.bbprinter.push-type.liveactivity" {
 		t.Fatalf("topic %q", s.Topic())
 	}
 	if s.Host() != "https://api.sandbox.push.apple.com" {

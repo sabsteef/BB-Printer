@@ -85,7 +85,7 @@ struct AMSDetailView: View {
                             AMSScene(ams: soloUnitID.map { ams.only(unitID: $0) } ?? ams, activeTray: dashboard.status?.activeTray,
                                      extruders: dashboard.status?.extruders ?? [],
                                      nozzleDiameter: dashboard.status?.nozzleDiameter, isLarge: true, isSolo: soloUnitID != nil,
-                                     selectedUnitID: selectedUnitID, selectedExternalID: initialExternalID, highlightedUnitID: currentUnitID(ams),
+                                     selectedUnitID: selectedUnitID, selectedExternalID: initialExternalID,
                                      selectedSlot: visibleSelection(ams),
                                      onShownChange: { shownChanged($0, ams: ams) },
                                      onSelectTab: { _, item in if case .unit(let id) = item { selectedUnitID = id } }) { target, content in

@@ -37,8 +37,6 @@ struct AMSScene<Wrap: View>: View {
     var selectedUnitID: Int?
     /// An external spool requested from outside (dashboard tap): its side switches to Ext.
     var selectedExternalID: Int?
-    /// Unit drawn with a highlight outline (detail screen).
-    var highlightedUnitID: Int?
     /// Spool drawn with a teal selection ring (detail screen).
     var selectedSlot: AMSSlotRef?
     /// Reports what each half draws, on appear and whenever it changes (detail screen).
@@ -49,12 +47,12 @@ struct AMSScene<Wrap: View>: View {
     @State private var picked: [AMSSceneLayout.Side: AMSSceneTabs.Item] = [:]
 
     init(ams: AMSStatus, activeTray: TrayRef?, extruders: [PrinterStatus.Extruder], nozzleDiameter: String? = nil, isLarge: Bool = false,
-         isSolo: Bool = false, selectedUnitID: Int? = nil, selectedExternalID: Int? = nil, highlightedUnitID: Int? = nil, selectedSlot: AMSSlotRef? = nil,
+         isSolo: Bool = false, selectedUnitID: Int? = nil, selectedExternalID: Int? = nil, selectedSlot: AMSSlotRef? = nil,
          onShownChange: ((AMSSceneTabs.Shown) -> Void)? = nil,
          onSelectTab: ((AMSSceneLayout.Side, AMSSceneTabs.Item) -> Void)? = nil,
          @ViewBuilder wrap: @escaping (AMSSceneTarget, AnyView) -> Wrap) {
         self.ams = ams; self.activeTray = activeTray; self.extruders = extruders; self.nozzleDiameter = nozzleDiameter
-        self.isLarge = isLarge || isSolo; self.isSolo = isSolo; self.selectedUnitID = selectedUnitID; self.selectedExternalID = selectedExternalID; self.highlightedUnitID = highlightedUnitID; self.selectedSlot = selectedSlot
+        self.isLarge = isLarge || isSolo; self.isSolo = isSolo; self.selectedUnitID = selectedUnitID; self.selectedExternalID = selectedExternalID; self.selectedSlot = selectedSlot
         self.onShownChange = onShownChange
         self.onSelectTab = onSelectTab; self.wrap = wrap
     }
@@ -289,12 +287,12 @@ struct AMSScene<Wrap: View>: View {
 
     // MARK: Units
 
-    private func housing(_ frame: AMSSceneLayout.UnitFrame, highlighted: Bool) -> some View {
+    private func housing(_ frame: AMSSceneLayout.UnitFrame) -> some View {
         at(frame.housing) {
             HousingShape()
                 .fill(LinearGradient(colors: [AMSScenePalette.color(0x30363E), AMSScenePalette.housing], startPoint: .top, endPoint: .bottom))
                 .overlay {
-                    HousingShape().stroke(highlighted ? AMSScenePalette.teal : Color.white.opacity(0.16), lineWidth: highlighted ? 2 : 1)
+                    HousingShape().stroke(Color.white.opacity(0.16), lineWidth: 1)
                 }
         }
     }
@@ -315,9 +313,8 @@ struct AMSScene<Wrap: View>: View {
         ZStack {
             if frame.usesImage {
                 at(frame.housing) { Image("AMSHousing").resizable() }
-                    .overlay { if unit.id == highlightedUnitID { at(frame.housing) { RoundedRectangle(cornerRadius: 12).stroke(AMSScenePalette.teal, lineWidth: 2) } } }
             } else {
-                housing(frame, highlighted: unit.id == highlightedUnitID)
+                housing(frame)
             }
             ForEach(Array(zip(unit.slots, frame.spools).enumerated()), id: \.offset) { _, pair in
                 slotView(ref: AMSSlotRef(amsID: unit.id, slot: pair.0.id), spool: pair.0, rect: pair.1, frame: frame)
@@ -340,7 +337,7 @@ struct AMSScene<Wrap: View>: View {
     /// The external spool drawn large in the housing area, like one AMS slot.
     private func externalView(_ spool: AMSStatus.Spool, _ frame: AMSSceneLayout.UnitFrame) -> some View {
         ZStack {
-            housing(frame, highlighted: false)
+            housing(frame)
             if let rect = frame.spools.first {
                 slotView(ref: AMSSlotRef(amsID: spool.id, slot: 0), spool: spool, rect: rect, frame: frame)
                 frontPanel(frame)

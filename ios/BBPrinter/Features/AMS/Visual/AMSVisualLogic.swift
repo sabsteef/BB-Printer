@@ -36,14 +36,6 @@ nonisolated enum AMSVisual {
         return String(Character(UnicodeScalar(64 + level)!))
     }
 
-    /// Mix toward white by `amount` (0...1).
-    static func lighter(_ color: RGB, by amount: Double) -> RGB {
-        RGB(red: color.red + (1 - color.red) * amount, green: color.green + (1 - color.green) * amount,
-            blue: color.blue + (1 - color.blue) * amount)
-    }
-
-    /// Tint for the spool image: dark filament colours are lifted toward white so the image keeps its highlights.
-    static func spoolTint(_ color: RGB) -> RGB { color.relativeLuminance < 0.25 ? lighter(color, by: 0.25) : color }
 
     /// Dark-grey-safe shade of a filament colour (0...1 multiplier), used for the spool rims.
     static func shade(_ color: RGB, by factor: Double) -> RGB {
@@ -119,7 +111,12 @@ nonisolated enum AMSVisual {
         case .transparent: parts.append(String(localized: "transparent"))
         default: parts.append(String(localized: "color unknown"))
         }
-        if let remain = spool.remainPercent { parts.append(String(localized: "\(remain) percent left")) }
+        if let remain = spool.remainPercent {
+            parts.append(String(localized: "\(remain) percent left"))
+            parts.append(String(localized: "read by the printer"))
+        } else {
+            parts.append(String(localized: "set by hand"))
+        }
         if isActive { parts.append(String(localized: "active")) }
         return parts.joined(separator: ", ")
     }

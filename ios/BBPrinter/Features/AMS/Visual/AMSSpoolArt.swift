@@ -5,7 +5,6 @@ nonisolated enum AMSScenePalette {
     static func color(_ hex: UInt32) -> Color { Color(RGB(hex: hex).uiColor) }
     static let surface = color(0x16191D)
     static let housing = color(0x262B32)
-    static let base = color(0x1C2025)
     static let pill = color(0x20252B)
     static let hub = color(0x0E1115)
     static let line = color(0x5A626C)
@@ -13,8 +12,10 @@ nonisolated enum AMSScenePalette {
     static let muted = color(0x8A929C)
     static let dim = color(0x646C76)
     static let teal = color(0x2DD4BF)
-    static let amber = color(0xFBBF24)
     static let drop = color(0x60A5FA)
+    /// Drying sun.
+    static let heat = color(0xFF5A3C)
+    static let chipSelected = color(0x3A4048)
 }
 
 /// One spool, axis horizontal, seen from the front-right. Drawn in a 78 x 150 reference box and scaled:
@@ -24,11 +25,11 @@ struct AMSSpoolArt: View {
     let spool: AMSStatus.Spool
     var isActive = false
     /// Slot width / spool width: leaves clear space between neighbouring spools.
-    var gapFactor: CGFloat = 1.2
+    var gapFactor: CGFloat = AMSSceneLayout.spoolFill
 
     private static let box = CGSize(width: 78, height: 150)
     private static let cy: CGFloat = 75
-    private static let backX: CGFloat = 17, frontX: CGFloat = 61
+    private static let backX: CGFloat = 7, frontX: CGFloat = 66
     private static let bodyHalf: CGFloat = 60
     private static let bodyRect = CGRect(x: backX, y: cy - bodyHalf, width: frontX - backX, height: bodyHalf * 2)
 
@@ -46,35 +47,10 @@ struct AMSSpoolArt: View {
         return p
     }
 
-    /// Aspect of the SpoolArt image (140 x 192).
-    private static let imageAspect: CGFloat = 140.0 / 192.0
+    /// Seen from the front of the AMS: axis left to right, like the spools in the unit.
+    var body: some View { drawnBody }
 
-    var body: some View {
-        switch AMSVisual.fill(for: spool) {
-        case .solid(let color): tintedImage(AMSVisual.spoolTint(color))
-        case .transparent: tintedImage(RGB(red: 0.62, green: 0.82, blue: 0.9)).opacity(0.6)
-        case .empty, .unknown: drawnBody
-        }
-    }
-
-    /// Greyscale spool image multiplied with the filament colour.
-    private func tintedImage(_ tint: RGB) -> some View {
-        GeometryReader { geo in
-            let h = min(geo.size.height, geo.size.width / (Self.imageAspect * AMSSceneLayout.spoolFill)), w = h * Self.imageAspect
-            ZStack {
-                Image("SpoolArt").resizable().aspectRatio(Self.imageAspect, contentMode: .fit)
-                    .colorMultiply(Color(tint.uiColor))
-                    .frame(width: w, height: h)
-                if isActive {
-                    RoundedRectangle(cornerRadius: 6).strokeBorder(AMSScenePalette.teal, lineWidth: 2.5)
-                        .frame(width: w + 6, height: h + 6)
-                }
-            }
-            .frame(width: geo.size.width, height: geo.size.height)
-        }
-    }
-
-    /// Empty (dashed outline) and unknown colour (hatched "?") keep the drawn spool.
+    /// Drawn spool; unknown colour is hatched with a "?", an empty slot draws nothing.
     private var drawnBody: some View {
         let fill = AMSVisual.fill(for: spool)
         return GeometryReader { geo in
@@ -84,9 +60,9 @@ struct AMSSpoolArt: View {
                 Canvas { ctx, _ in
                     ctx.translateBy(x: origin.x, y: origin.y)
                     ctx.scaleBy(x: s, y: s)
-                    if spool.isEmpty { drawEmpty(&ctx, s: s) } else { drawFilled(&ctx, fill: fill, s: s) }
+                    if !spool.isEmpty { drawFilled(&ctx, fill: fill, s: s) }
                     if isActive {
-                        let ring = Path(roundedRect: CGRect(x: -5, y: -4, width: Self.box.width + 10, height: Self.box.height + 8), cornerRadius: 10)
+                        let ring = Path(roundedRect: CGRect(x: -2, y: -3, width: Self.box.width + 4, height: Self.box.height + 6), cornerRadius: 8)
                         ctx.stroke(ring, with: .color(AMSScenePalette.teal), lineWidth: 2.5 / s)
                     }
                 }
@@ -98,25 +74,13 @@ struct AMSSpoolArt: View {
         }
     }
 
-    private func drawEmpty(_ ctx: inout GraphicsContext, s: CGFloat) {
-        let style = StrokeStyle(lineWidth: 1.2 / s, dash: [5, 4])
-        let color = GraphicsContext.Shading.color(AMSScenePalette.dim)
-        ctx.stroke(Self.ellipse(cx: Self.backX, rx: 16, ry: 74), with: color, style: style)
-        var lines = Path()
-        for y in [Self.bodyRect.minY, Self.bodyRect.maxY] {
-            lines.move(to: CGPoint(x: Self.backX, y: y)); lines.addLine(to: CGPoint(x: Self.frontX, y: y))
-        }
-        ctx.stroke(lines, with: color, style: style)
-        ctx.stroke(Self.ellipse(cx: Self.frontX, rx: 17, ry: 75), with: color, style: style)
-    }
-
     private func drawFilled(_ ctx: inout GraphicsContext, fill: AMSVisual.Fill, s: CGFloat) {
         let detailed = Self.box.height * s >= 60
         let hair = 1 / s
         let rect = Self.bodyRect
         let rgb: RGB? = { if case .solid(let c) = fill { return c } else { return nil } }()
         // 1. Back flange
-        ctx.fill(Self.ellipse(cx: Self.backX, rx: 16, ry: 74), with: .linearGradient(
+        ctx.fill(Self.ellipse(cx: Self.backX, rx: 7, ry: 74), with: .linearGradient(
             Gradient(colors: [AMSScenePalette.color(0x4A525C), AMSScenePalette.color(0x2A3038)]),
             startPoint: CGPoint(x: 0, y: 1), endPoint: CGPoint(x: 0, y: 149)))
         // 2. Body
@@ -151,15 +115,15 @@ struct AMSSpoolArt: View {
             ctx.stroke(body, with: .color(.white.opacity(AMSVisual.needsStrongBorder(rgb) ? 0.5 : 0.12)), lineWidth: hair)
         }
         // 5. Front flange
-        ctx.fill(Self.ellipse(cx: Self.frontX, rx: 17, ry: 75), with: .color(AMSScenePalette.color(0x262C33)))
-        ctx.fill(Self.ellipse(cx: Self.frontX, rx: 15, ry: 71), with: .linearGradient(
+        ctx.fill(Self.ellipse(cx: Self.frontX, rx: 12, ry: 75), with: .color(AMSScenePalette.color(0x262C33)))
+        ctx.fill(Self.ellipse(cx: Self.frontX, rx: 10.5, ry: 71), with: .linearGradient(
             Gradient(colors: [AMSScenePalette.color(0x8A939D), AMSScenePalette.color(0x4C545D)]),
-            startPoint: CGPoint(x: Self.frontX - 15, y: Self.cy - 71), endPoint: CGPoint(x: Self.frontX + 15, y: Self.cy + 71)))
+            startPoint: CGPoint(x: Self.frontX - 10, y: Self.cy - 71), endPoint: CGPoint(x: Self.frontX + 10, y: Self.cy + 71)))
         if detailed {
-            ctx.stroke(Self.ellipse(cx: Self.frontX, rx: 11, ry: 54), with: .color(.black.opacity(0.18)), lineWidth: hair * 1.5)
-            for dy in [-38.0, 38.0] { ctx.fill(Self.ellipse(cx: Self.frontX, rx: 4, ry: 7, dy: dy), with: .color(AMSScenePalette.hub)) }
+            ctx.stroke(Self.ellipse(cx: Self.frontX, rx: 8, ry: 54), with: .color(.black.opacity(0.18)), lineWidth: hair * 1.5)
+            for dy in [-38.0, 38.0] { ctx.fill(Self.ellipse(cx: Self.frontX, rx: 3, ry: 7, dy: dy), with: .color(AMSScenePalette.hub)) }
         }
-        let hub = Self.ellipse(cx: Self.frontX, rx: 6, ry: 22)
+        let hub = Self.ellipse(cx: Self.frontX, rx: 4.5, ry: 22)
         ctx.fill(hub, with: .color(AMSScenePalette.hub))
         ctx.stroke(hub, with: .color(AMSScenePalette.color(0x9AA3AD)), lineWidth: hair)
     }

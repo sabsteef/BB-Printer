@@ -14,10 +14,11 @@ enum AMSSceneTarget: Hashable {
     case unit(unitID: Int)
 }
 
-/// Housing with an arched top and a darker base strip.
+/// Housing with a tall rounded lid, like the unit seen from the front.
 private nonisolated struct HousingShape: Shape {
     func path(in rect: CGRect) -> Path {
-        Path(roundedRect: rect, cornerRadii: RectangleCornerRadii(topLeading: 16, bottomLeading: 6, bottomTrailing: 6, topTrailing: 16))
+        let lid = min(rect.height * 0.32, 44, rect.width / 2)
+        return Path(roundedRect: rect, cornerRadii: RectangleCornerRadii(topLeading: lid, bottomLeading: 6, bottomTrailing: 6, topTrailing: lid))
     }
 }
 
@@ -146,16 +147,19 @@ struct AMSScene<Wrap: View>: View {
                 let items = AMSSceneTabs.items(side: side, in: ams, dual: dual)
                 let frames = l.chipFrames(side: side, count: items.count)
                 let region = l.region(side)
-                ScrollViewReader { proxy in
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: AMSSceneLayout.chipGap) {
-                            ForEach(Array(zip(items, frames).enumerated()), id: \.offset) { _, pair in chip(pair.0, width: pair.1.width, side: side) }
-                        }
-                    }
-                    .frame(width: region.upperBound - region.lowerBound, height: AMSSceneLayout.tabsHeight)
-                    .onAppear { proxy.scrollTo(selection(side)) }
-                    .onChange(of: selection(side)) { _, item in withAnimation { proxy.scrollTo(item) } }
+                let row = HStack(spacing: AMSSceneLayout.chipGap) {
+                    ForEach(Array(zip(items, frames).enumerated()), id: \.offset) { _, pair in chip(pair.0, width: pair.1.width, side: side) }
                 }
+                // A plain row while the chips fit; a scrolling one only when a side has more units than room.
+                ViewThatFits(in: .horizontal) {
+                    row.frame(maxWidth: .infinity, alignment: .leading)
+                    ScrollViewReader { proxy in
+                        ScrollView(.horizontal, showsIndicators: false) { row }
+                            .onAppear { proxy.scrollTo(selection(side)) }
+                            .onChange(of: selection(side)) { _, item in withAnimation { proxy.scrollTo(item) } }
+                    }
+                }
+                .frame(width: region.upperBound - region.lowerBound, height: AMSSceneLayout.tabsHeight)
                 .offset(x: region.lowerBound, y: 0)
             }
         }
@@ -171,13 +175,13 @@ struct AMSScene<Wrap: View>: View {
             onSelectTab?(side, item)
         } label: {
             ZStack(alignment: .topTrailing) {
-                Text(AMSSceneTabs.title(item, in: ams))
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(isSelected ? Color.accentColor : AMSScenePalette.muted)
-                    .lineLimit(1).minimumScaleFactor(0.6)
+                chipFace(item)
                     .frame(width: width, height: AMSSceneLayout.chipHeight)
-                    .background(isSelected ? Color.accentColor.opacity(0.22) : AMSScenePalette.pill, in: .capsule)
-                    .overlay { Capsule().strokeBorder(isSelected ? Color.accentColor.opacity(0.7) : Color.white.opacity(0.1), lineWidth: 1) }
+                    .background(isSelected ? AMSScenePalette.chipSelected : AMSScenePalette.pill, in: .rect(cornerRadius: 10))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 10)
+                            .strokeBorder(isSelected ? Color.white.opacity(0.75) : Color.white.opacity(0.1), lineWidth: isSelected ? 1.5 : 1)
+                    }
                 if AMSSceneTabs.showsFeedDot(item, selected: current, side: side, in: ams, extruders: extruders, dual: dual) {
                     Circle().fill(AMSScenePalette.teal).frame(width: 7, height: 7).offset(x: -1, y: 1)
                 }
@@ -189,6 +193,42 @@ struct AMSScene<Wrap: View>: View {
         .id(item)
         .accessibilityLabel(AMSSceneTabs.accessibilityLabel(item, side: side, isSelected: isSelected, isFeeding: item == feeding, in: ams, dual: dual))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    /// A unit chip shows the unit with one bar per spool in its colour; the external chip "Ext" and its spool.
+    @ViewBuilder private func chipFace(_ item: Item) -> some View {
+        switch item {
+        case .unit(let id):
+            let slots = ams.units.first { $0.id == id }?.slots ?? []
+            ZStack(alignment: .bottom) {
+                UnevenRoundedRectangle(cornerRadii: .init(topLeading: 8, bottomLeading: 3, bottomTrailing: 3, topTrailing: 8))
+                    .fill(AMSScenePalette.housing)
+                Rectangle().fill(AMSScenePalette.hub).frame(height: 8)
+                HStack(spacing: 2.5) {
+                    ForEach(Array(slots.enumerated()), id: \.offset) { _, spool in
+                        Capsule().fill(Self.swatch(spool)).frame(width: 5, height: 13)
+                    }
+                }
+                .padding(.bottom, 3)
+            }
+            .frame(width: 34, height: 24)
+        case .external:
+            let spool = ams.externalSpools.first
+            VStack(spacing: 2) {
+                Text("Ext").font(.caption2.weight(.medium)).foregroundStyle(AMSScenePalette.text)
+                Capsule().fill(spool.map(Self.swatch) ?? AMSScenePalette.hub).frame(width: 5, height: 12)
+            }
+        }
+    }
+
+    /// Colour of a spool in small marks: the filament colour, dark for an empty slot, grey when unknown.
+    static func swatch(_ spool: AMSStatus.Spool) -> Color {
+        switch AMSVisual.fill(for: spool) {
+        case .solid(let rgb): Color(rgb.uiColor)
+        case .transparent: Color(red: 0.62, green: 0.82, blue: 0.9).opacity(0.6)
+        case .unknown: AMSScenePalette.muted
+        case .empty: AMSScenePalette.hub
+        }
     }
 
     // MARK: Lines (dashed separator, feed lines, leaders)
@@ -209,7 +249,7 @@ struct AMSScene<Wrap: View>: View {
                 p.move(to: frame.baseCenter)
                 p.addLine(to: CGPoint(x: frame.baseCenter.x, y: yMid))
                 p.addLine(to: CGPoint(x: nx, y: yMid))
-                p.addLine(to: CGPoint(x: nx, y: l.toolTop + 4))
+                p.addLine(to: CGPoint(x: nx, y: l.toolTop + 2))
                 feeds.append((p, activeTray?.amsID == item.id))
                 for (spool, rect) in zip(item.unit?.slots ?? [item.external].compactMap { $0 }, frame.spools) where !spool.isEmpty {
                     var leader = Path()
@@ -230,14 +270,11 @@ struct AMSScene<Wrap: View>: View {
 
     private func housing(_ frame: AMSSceneLayout.UnitFrame, highlighted: Bool) -> some View {
         at(frame.housing) {
-            ZStack(alignment: .bottom) {
-                HousingShape().fill(AMSScenePalette.housing)
-                Rectangle().fill(AMSScenePalette.base).frame(height: AMSSceneLayout.baseHeight)
-            }
-            .clipShape(HousingShape())
-            .overlay {
-                HousingShape().stroke(highlighted ? AMSScenePalette.teal : Color.white.opacity(0.08), lineWidth: highlighted ? 2 : 1)
-            }
+            HousingShape()
+                .fill(LinearGradient(colors: [AMSScenePalette.color(0x30363E), AMSScenePalette.housing], startPoint: .top, endPoint: .bottom))
+                .overlay {
+                    HousingShape().stroke(highlighted ? AMSScenePalette.teal : Color.white.opacity(0.16), lineWidth: highlighted ? 2 : 1)
+                }
         }
     }
 
@@ -245,8 +282,12 @@ struct AMSScene<Wrap: View>: View {
         ZStack {
             housing(frame, highlighted: unit.id == highlightedUnitID)
             ForEach(Array(zip(unit.slots, frame.spools).enumerated()), id: \.offset) { _, pair in
-                slotView(ref: AMSSlotRef(amsID: unit.id, slot: pair.0.id), spool: pair.0, rect: pair.1, frame: frame,
-                         label: AMSVisual.slotLabel(unit: unit, slot: pair.0.id))
+                slotView(ref: AMSSlotRef(amsID: unit.id, slot: pair.0.id), spool: pair.0, rect: pair.1, frame: frame)
+            }
+            frontPanel(frame)
+            ForEach(Array(zip(unit.slots, frame.spools).enumerated()), id: \.offset) { _, pair in
+                slotCaption(ref: AMSSlotRef(amsID: unit.id, slot: pair.0.id), spool: pair.0, rect: pair.1, frame: frame,
+                            label: AMSVisual.slotLabel(unit: unit, slot: pair.0.id))
             }
             at(frame.pill) { pill(unit) }
         }
@@ -258,17 +299,54 @@ struct AMSScene<Wrap: View>: View {
         ZStack {
             housing(frame, highlighted: false)
             if let rect = frame.spools.first {
-                slotView(ref: AMSSlotRef(amsID: spool.id, slot: 0), spool: spool, rect: rect, frame: frame, label: String(localized: "Ext"))
+                slotView(ref: AMSSlotRef(amsID: spool.id, slot: 0), spool: spool, rect: rect, frame: frame)
+                frontPanel(frame)
+                slotCaption(ref: AMSSlotRef(amsID: spool.id, slot: 0), spool: spool, rect: rect, frame: frame, label: String(localized: "Ext"))
             }
         }
         .accessibilityHidden(true)
     }
 
-    private func slotView(ref: AMSSlotRef, spool: AMSStatus.Spool, rect: CGRect, frame: AMSSceneLayout.UnitFrame, label: String) -> some View {
-        let active = ref.amsID >= 254 ? activeTray?.amsID == ref.amsID : activeTray == TrayRef(amsID: ref.amsID, slot: ref.slot)
+    private func isActive(_ ref: AMSSlotRef) -> Bool {
+        ref.amsID >= 254 ? activeTray?.amsID == ref.amsID : activeTray == TrayRef(amsID: ref.amsID, slot: ref.slot)
+    }
+
+    /// Lower part of the housing in front of the spools; carries the slot labels.
+    private func frontPanel(_ frame: AMSSceneLayout.UnitFrame) -> some View {
+        let top = (frame.spools.first?.maxY ?? frame.housing.maxY) - (frame.spools.first?.height ?? 0) * AMSSceneLayout.panelShare
+        let rect = CGRect(x: frame.housing.minX, y: top, width: frame.housing.width, height: frame.housing.maxY - top)
+        return at(rect) {
+            UnevenRoundedRectangle(cornerRadii: .init(topLeading: 3, bottomLeading: 6, bottomTrailing: 6, topTrailing: 3))
+                .fill(Color.black.opacity(0.6))
+                .overlay(alignment: .top) { Rectangle().fill(Color.white.opacity(0.14)).frame(height: 1) }
+        }
+    }
+
+    /// Slot label on the front panel, with an eye for a spool the printer read (RFID) or a pencil for one set by hand.
+    private func slotCaption(ref: AMSSlotRef, spool: AMSStatus.Spool, rect: CGRect, frame: AMSSceneLayout.UnitFrame, label: String) -> some View {
+        let active = isActive(ref)
+        let panelTop = rect.maxY - rect.height * AMSSceneLayout.panelShare
+        return VStack(spacing: isLarge ? 4 : 1) {
+            Text(label)
+                .font(.system(size: isLarge ? 14 : 10, weight: active ? .bold : .medium))
+                .foregroundStyle(active ? AMSScenePalette.teal : (spool.isEmpty ? AMSScenePalette.muted : AMSScenePalette.text))
+                .lineLimit(1).minimumScaleFactor(0.6)
+            if !spool.isEmpty {
+                Image(systemName: spool.remainPercent != nil ? "eye" : "pencil")
+                    .font(.system(size: isLarge ? 11 : 8))
+                    .foregroundStyle(AMSScenePalette.text.opacity(0.8))
+            }
+        }
+        .shadow(color: .black.opacity(0.6), radius: 2)
+        .frame(width: rect.width, height: frame.housing.maxY - panelTop)
+        .position(x: rect.midX, y: (panelTop + frame.housing.maxY) / 2)
+    }
+
+    private func slotView(ref: AMSSlotRef, spool: AMSStatus.Spool, rect: CGRect, frame: AMSSceneLayout.UnitFrame) -> some View {
+        let active = isActive(ref)
         return ZStack {
             if let material = spool.material {
-                Text(material).font(.caption2.weight(.bold))
+                Text(material).font((isLarge ? Font.footnote : Font.caption2).weight(.semibold))
                     .foregroundStyle(active ? AMSScenePalette.teal : AMSScenePalette.text)
                     .lineLimit(1).minimumScaleFactor(0.45)
                     .frame(width: rect.width - 2).position(x: rect.midX, y: AMSSceneLayout.labelTop + 7)
@@ -276,17 +354,12 @@ struct AMSScene<Wrap: View>: View {
             if let remain = spool.remainPercent, !spool.isEmpty {
                 Capsule().fill(Color.white.opacity(0.15)).frame(width: rect.width - 8, height: 4)
                     .overlay(alignment: .leading) {
-                        Capsule().fill(AMSScenePalette.teal).frame(width: (rect.width - 8) * CGFloat(remain) / 100)
+                        Capsule().fill(Self.swatch(spool)).frame(width: (rect.width - 8) * CGFloat(remain) / 100)
                     }
                     .position(x: rect.midX, y: AMSSceneLayout.labelTop + 17)
             }
             at(rect) { AMSSpoolArt(spool: spool, isActive: active) }
             if selectedSlot == ref { selectionRing(rect.insetBy(dx: -3, dy: -3)) }
-            Text(label)
-                .font(.caption2.weight(active ? .bold : .medium))
-                .foregroundStyle(active ? AMSScenePalette.teal : (spool.isEmpty ? AMSScenePalette.dim : AMSScenePalette.text))
-                .lineLimit(1).minimumScaleFactor(0.6)
-                .frame(width: rect.width).position(x: rect.midX, y: frame.housing.maxY - AMSSceneLayout.baseHeight / 2)
         }
     }
 
@@ -295,46 +368,66 @@ struct AMSScene<Wrap: View>: View {
     }
 
     private func pill(_ unit: AMSStatus.Unit) -> some View {
-        VStack(spacing: 2) {
-            Image(systemName: unit.dryingMinutesLeft != nil ? "sun.max.fill" : "drop.fill")
-                .font(.system(size: 10))
-                .foregroundStyle(unit.dryingMinutesLeft != nil ? AMSScenePalette.amber : AMSScenePalette.drop)
-            if let text = AMSVisual.humidityText(unit) {
-                Text(text).font(.caption2.weight(.semibold)).foregroundStyle(AMSScenePalette.text)
-                    .lineLimit(1).minimumScaleFactor(0.5)
+        let drying = unit.dryingMinutesLeft != nil
+        // Drop filled to the humidity: the percentage, or the level letter (A dry ... E wet) as a fifth.
+        let level = unit.humidityPercent.map { Double($0) / 100 } ?? unit.humidityLevel.map { Double($0) / 5 } ?? 0
+        return VStack(spacing: isLarge ? 6 : 3) {
+            let size: CGFloat = isLarge ? 22 : 14
+            ZStack {
+                Image(systemName: "drop.fill").resizable().scaledToFit().foregroundStyle(AMSScenePalette.drop)
+                    .mask(alignment: .bottom) { Rectangle().frame(height: size * min(max(level, 0.15), 1)) }
+                Image(systemName: "drop").resizable().scaledToFit().fontWeight(.semibold).foregroundStyle(AMSScenePalette.drop)
             }
-            if let temp = unit.temperature {
-                Text("\(temp.formatted(.number.precision(.fractionLength(0))))°").font(.caption2).foregroundStyle(AMSScenePalette.muted)
-                    .lineLimit(1).minimumScaleFactor(0.5)
+            .frame(width: size * 0.75, height: size)
+            if let text = AMSVisual.humidityText(unit) {
+                Text(text).font(.system(size: isLarge ? 13 : 10, weight: .semibold)).foregroundStyle(AMSScenePalette.text)
+                    .lineLimit(1).minimumScaleFactor(0.7)
+            }
+            if drying {
+                Rectangle().fill(Color.white.opacity(0.18)).frame(height: 1).padding(.horizontal, 4)
+                Image(systemName: "sun.max.fill")
+                    .font(.system(size: isLarge ? 16 : 11))
+                    .foregroundStyle(AMSScenePalette.heat)
             }
         }
         .monospacedDigit()
-        .padding(.vertical, 6)
+        .padding(.vertical, 8)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(AMSScenePalette.pill, in: .capsule)
-        .overlay { Capsule().strokeBorder(Color.white.opacity(0.1), lineWidth: 1) }
+        .overlay { Capsule().strokeBorder(Color.white.opacity(0.16), lineWidth: 1) }
     }
 
     // MARK: Toolhead
 
+    /// The printhead from the front: two filament inlets on top (the active one teal), a fan, two nozzles below.
     private func toolhead(_ l: AMSSceneLayout) -> some View {
-        let headRect = CGRect(x: l.midX - AMSSceneLayout.headWidth / 2, y: l.toolTop, width: AMSSceneLayout.headWidth, height: AMSSceneLayout.headHeight)
-        return ZStack {
-            at(headRect) { RoundedRectangle(cornerRadius: 6).fill(AMSScenePalette.color(0x39404A)) }
-            ForEach(extruders.filter { dual || $0.id == 0 }) { extruder in
+        let head = CGRect(x: l.midX - AMSSceneLayout.headWidth / 2, y: l.toolTop + 6, width: AMSSceneLayout.headWidth,
+                          height: AMSSceneLayout.headHeight - 6)
+        let shown = extruders.filter { dual || $0.id == 0 }
+        return Canvas { ctx, _ in
+            let body = Path(roundedRect: head, cornerRadii: .init(topLeading: 8, bottomLeading: 4, bottomTrailing: 4, topTrailing: 8))
+            ctx.fill(body, with: .linearGradient(Gradient(colors: [AMSScenePalette.color(0xA3AAB2), AMSScenePalette.color(0x6B727B)]),
+                                                 startPoint: CGPoint(x: head.midX, y: head.minY), endPoint: CGPoint(x: head.midX, y: head.maxY)))
+            ctx.stroke(body, with: .color(.white.opacity(0.25)), lineWidth: 1)
+            // Fan
+            let r = min(head.width, head.height) * 0.26
+            let fan = CGRect(x: head.midX - r, y: head.midY - r, width: r * 2, height: r * 2)
+            ctx.fill(Path(ellipseIn: fan), with: .color(AMSScenePalette.color(0x3A4048)))
+            ctx.stroke(Path(ellipseIn: fan.insetBy(dx: r * 0.35, dy: r * 0.35)), with: .color(AMSScenePalette.color(0xB8BEC5)), lineWidth: 1.5)
+            ctx.fill(Path(ellipseIn: fan.insetBy(dx: r * 0.7, dy: r * 0.7)), with: .color(AMSScenePalette.color(0xB8BEC5)))
+            for extruder in shown {
                 let side: AMSSceneLayout.Side = extruder.id == 1 ? .left : .right
                 let x = l.nozzleX(dual ? side : .right, dual: dual)
-                let color = extruder.isActive ? AMSScenePalette.teal : AMSScenePalette.color(0x707884)
-                NozzleShape().fill(color)
-                    .frame(width: 16, height: AMSSceneLayout.nozzleHeight)
-                    .position(x: x, y: l.toolTop + 6 + AMSSceneLayout.nozzleHeight / 2)
-                let label = [nozzleDiameter, "\(extruder.temperature.current.formatted(.number.precision(.fractionLength(0))))°"]
-                    .compactMap { $0 }.joined(separator: " · ")
-                Text(label).font(.caption2).monospacedDigit()
-                    .foregroundStyle(extruder.isActive ? AMSScenePalette.teal : AMSScenePalette.muted)
-                    .lineLimit(1).minimumScaleFactor(0.6)
-                    .frame(width: 64, alignment: side == .left && dual ? .trailing : .leading)
-                    .position(x: side == .left && dual ? headRect.minX - 4 - 32 : headRect.maxX + 4 + 32, y: l.toolTop + 14)
+                // Inlet on top
+                let inlet = CGRect(x: x - 5, y: l.toolTop, width: 10, height: 9)
+                ctx.fill(Path(roundedRect: inlet, cornerRadius: 2), with: .color(extruder.isActive ? AMSScenePalette.teal : AMSScenePalette.color(0xD5DAE0)))
+                // Nozzle below
+                let block = CGRect(x: x - 6, y: head.maxY - 1, width: 12, height: AMSSceneLayout.nozzleHeight * 0.6)
+                ctx.fill(Path(roundedRect: block, cornerRadius: 2), with: .color(AMSScenePalette.color(0x2A2F35)))
+                var tip = Path()
+                tip.move(to: CGPoint(x: x - 3, y: block.maxY)); tip.addLine(to: CGPoint(x: x + 3, y: block.maxY))
+                tip.addLine(to: CGPoint(x: x, y: block.maxY + AMSSceneLayout.nozzleHeight * 0.4)); tip.closeSubpath()
+                ctx.fill(tip, with: .color(extruder.isActive ? AMSScenePalette.teal : AMSScenePalette.color(0x8A929C)))
             }
         }
         .accessibilityHidden(true)

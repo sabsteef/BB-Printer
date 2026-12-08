@@ -10959,6 +10959,16 @@
         }
       }
     },
+    "read by the printer": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "gelezen door de printer"
+          }
+        }
+      }
+    },
     "red": {
       "localizations": {
         "nl": {
@@ -10995,6 +11005,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "geselecteerd"
+          }
+        }
+      }
+    },
+    "set by hand": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "met de hand ingesteld"
           }
         }
       }

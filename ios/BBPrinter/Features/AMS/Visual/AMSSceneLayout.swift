@@ -48,39 +48,41 @@ nonisolated struct AMSSceneLayout: Equatable {
     // Vertical stops
     static let pad: CGFloat = 6
     /// Tab chip row at the top of each half.
-    static let tabsHeight: CGFloat = 44
-    static let chipHeight: CGFloat = 28
+    static let tabsHeight: CGFloat = 52
+    static let chipHeight: CGFloat = 40
     static let chipGap: CGFloat = 4
-    static let maxChipWidth: CGFloat = 46
+    static let maxChipWidth: CGFloat = 60
     /// Chips never get narrower than a touch target; a crowded row scrolls.
-    static let minChipWidth: CGFloat = 44
+    static let minChipWidth: CGFloat = 46
     static let captionY: CGFloat = tabsHeight + 8
-    static let labelTop: CGFloat = tabsHeight + 26
+    static let labelTop: CGFloat = tabsHeight + 14
     static let labelBlock: CGFloat = 22
     static let leader: CGFloat = 8
     static let archPad: CGFloat = 10
-    static let baseHeight: CGFloat = 16
+    static let baseHeight: CGFloat = 6
     static let housingPad: CGFloat = 2
-    static func pillWidth(large: Bool) -> CGFloat { large ? 26 : 22 }
+    static func pillWidth(large: Bool) -> CGFloat { large ? 34 : 26 }
     static let unitGap: CGFloat = 8
-    static let nozzleDX: CGFloat = 26
-    static let headWidth: CGFloat = 82
-    static let headHeight: CGFloat = 16
-    static let nozzleHeight: CGFloat = 24
+    static let nozzleDX: CGFloat = 14
+    static let headWidth: CGFloat = 52
+    static let headHeight: CGFloat = 44
+    static let nozzleHeight: CGFloat = 12
     static let feedGap: CGFloat = 30
 
-    static func spoolHeight(large: Bool) -> CGFloat { large ? 84 : 52 }
-    /// Spool image width / height (SpoolArt is 140 x 192) and the slot share it fills: the housing is only as tall
+    static func spoolHeight(large: Bool) -> CGFloat { large ? 124 : 78 }
+    /// Spool width / height (the drawn spool box is 78 x 150) and the slot share it fills: the housing is only as tall
     /// as the widest slot needs, so narrow slots do not leave empty space above and below the spools.
-    static let spoolAspect: CGFloat = 140.0 / 192.0
-    static let spoolFill: CGFloat = 1.08
+    static let spoolAspect: CGFloat = 78.0 / 150.0
+    static let spoolFill: CGFloat = 1.12
+    /// Share of the spool height covered by the front panel that carries the slot labels.
+    static let panelShare: CGFloat = 0.44
     static func maxSlotWidth(large: Bool) -> CGFloat { large ? 76 : 52 }
 
     var housingTop: CGFloat { Self.labelTop + Self.labelBlock + Self.leader }
     var housingHeight: CGFloat { Self.archPad + spoolHeight + 4 + Self.baseHeight }
     var housingBottom: CGFloat { housingTop + housingHeight }
     var toolTop: CGFloat { housingBottom + Self.feedGap }
-    var tipY: CGFloat { toolTop + 6 + Self.nozzleHeight }
+    var tipY: CGFloat { toolTop + Self.headHeight + Self.nozzleHeight }
     var height: CGFloat { tipY + 14 }
 
     func nozzleX(_ side: Side, dual: Bool) -> CGFloat {

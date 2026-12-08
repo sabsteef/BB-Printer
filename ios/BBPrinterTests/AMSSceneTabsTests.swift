@@ -178,11 +178,4 @@ import Testing
         #expect(params == ["ams_id": 255, "extruder": 0])
     }
 
-    @Test func `dark filament tint is lifted, light colours are kept`() {
-        let black = RGB(hex: 0x000000), green = RGB(hex: 0x00FF00), white = RGB(hex: 0xFFFFFF)
-        #expect(AMSVisual.spoolTint(black) == AMSVisual.lighter(black, by: 0.25))
-        #expect(AMSVisual.spoolTint(black).red > 0.2)
-        #expect(AMSVisual.spoolTint(green) == green)
-        #expect(AMSVisual.spoolTint(white) == white)
-    }
 }

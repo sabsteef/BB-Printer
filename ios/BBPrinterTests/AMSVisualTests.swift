@@ -105,9 +105,9 @@ import Testing
     }
 
     @Test func `accessibility label`() {
-        #expect(AMSVisual.accessibilityLabel(name: "Slot A2", spool: spool(remain: 80), isActive: true) == "Slot A2, PLA, red, 80 percent left, active")
+        #expect(AMSVisual.accessibilityLabel(name: "Slot A2", spool: spool(remain: 80), isActive: true) == "Slot A2, PLA, red, 80 percent left, read by the printer, active")
         #expect(AMSVisual.accessibilityLabel(name: "Slot A3", spool: spool(material: nil, color: nil), isActive: false) == "Slot A3, empty")
-        #expect(AMSVisual.accessibilityLabel(name: "Slot A1", spool: spool(color: nil), isActive: false) == "Slot A1, PLA, color unknown")
+        #expect(AMSVisual.accessibilityLabel(name: "Slot A1", spool: spool(color: nil), isActive: false) == "Slot A1, PLA, color unknown, set by hand")
     }
 }
 

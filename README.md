@@ -72,7 +72,7 @@ Three parts, in this order:
 #### Get the code
 
 ```bash
-git clone https://github.com/<owner>/BB-Printer.git
+git clone https://github.com/sabsteef/BB-Printer.git
 ```
 
 ```bash

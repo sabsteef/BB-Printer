@@ -420,6 +420,11 @@ Never commit addresses, serial numbers, access codes or tokens. Keep personal va
 
 ## Licence
 
-This project is licensed under the GNU Affero General Public License, version 3 only (AGPL-3.0-only). The full text is in [LICENSE](LICENSE). It comes without any warranty.
+This project is licensed under the [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0). The full text is in [LICENSE](LICENSE).
 
-Bambu Studio and OrcaSlicer are also AGPL-3.0; they are not part of this repository. The slicer image downloads them unmodified when you build it and runs them as separate programs.
+- **Allowed:** using, changing and sharing it for any noncommercial purpose, such as personal use, hobby projects, research, and use by charities, schools and other noncommercial organisations.
+- **Not allowed:** any commercial use, for example selling it, offering it as a paid service, or using it in a business. Ask for written permission first.
+- If you share it, include the licence and the `Required Notice` line from [LICENSE](LICENSE).
+- It comes without any warranty.
+
+Bambu Studio and OrcaSlicer are licensed under AGPL-3.0 and are not part of this repository. The slicer image downloads them unmodified when you build it and runs them as separate programs.

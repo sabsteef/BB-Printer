@@ -146,8 +146,8 @@ final class MakerWorldImportModel {
         if let e = error as? MakerWorldError { return e.errorDescription ?? String(localized: "Import failed.") }
         if case BridgeError.preconditionFailed(let code, _) = error {
             switch code {
-            case "token_missing": return String(localized: "Set your MakerWorld token in Settings first.")
-            case "token_rejected": return String(localized: "MakerWorld rejects your token. Get a new token and save it in Settings.")
+            case "token_missing": return String(localized: "Sign in to MakerWorld first: Settings, MakerWorld account.")
+            case "token_rejected": return String(localized: "Your MakerWorld sign-in has expired. Sign in again: Settings, MakerWorld account.")
             default: break
             }
         }
@@ -171,7 +171,7 @@ enum MakerWorldError: LocalizedError, Equatable {
         case .timeout: String(localized: "This is taking too long. Check the bridge and try again.")
         case .failed(let message, let code):
             switch code {
-            case "token_rejected": String(localized: "MakerWorld rejects your token. Get a new token and save it in Settings.")
+            case "token_rejected": String(localized: "Your MakerWorld sign-in has expired. Sign in again: Settings, MakerWorld account.")
             case "not_printable": String(localized: "This profile has no pre-processed (sliced) file that can be printed from the USB stick. Choose another profile.")
             case "too_large": String(localized: "The file is too large (maximum 95 MB).")
             case "conflict": String(localized: "A file with this name already exists on the printer.")

@@ -350,13 +350,11 @@ private let profileNo = ModelProfile(instanceID: 9, title: "P1")
         #expect(model.step == .authenticatorCode && model.canSubmit)
     }
 
-    @Test func `captcha offers the token paste`() async {
+    @Test func `a captcha asks to try again later and shows no token`() async {
         let (model, api) = make([.success(MakerWorldLoginResult(status: .captchaRequired, tokenSet: false))])
         await model.submit()
-        #expect(model.step == .captcha && model.password.isEmpty)
-        model.pastedToken = " tok "
-        await model.savePastedToken()
-        #expect(api.tokens == ["tok"] && model.step == .credentials && model.pastedToken.isEmpty)
+        #expect(model.step == .credentials && model.password.isEmpty && model.message?.isError == true)
+        #expect(model.message?.text.localizedCaseInsensitiveContains("token") == false && api.tokens.isEmpty)
     }
 
     @Test func `wrong credentials restart the flow`() async {
@@ -368,9 +366,9 @@ private let profileNo = ModelProfile(instanceID: 9, title: "P1")
     @Test func `closing the sheet wipes secrets`() {
         let (model, _) = make([])
         model.code = "1"
-        model.pastedToken = "t"
+        model.password = "p"
         model.clearSecrets()
-        #expect(model.password.isEmpty && model.code.isEmpty && model.pastedToken.isEmpty)
+        #expect(model.password.isEmpty && model.code.isEmpty)
     }
 
     @Test func `no device login blocks submit`() {

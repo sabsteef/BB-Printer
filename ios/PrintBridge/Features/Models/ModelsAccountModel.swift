@@ -1,17 +1,16 @@
 import Foundation
 import Observation
 
-/// Signing in to MakerWorld through the bridge, or pasting a token when a captcha blocks the login.
+/// Signing in to MakerWorld through the bridge, which keeps the resulting sign-in itself. The user never sees a token.
 /// The password lives only in this model while the sheet is open and goes to the bridge once.
 @Observable
 final class ModelsAccountModel {
-    enum Step: Equatable { case credentials, emailCode, authenticatorCode, captcha }
+    enum Step: Equatable { case credentials, emailCode, authenticatorCode }
 
     let gateway: any ModelsGateway
     var account = ""
     var password = ""
     var code = ""
-    var pastedToken = ""
     private(set) var step: Step = .credentials
     private(set) var tokenSet: Bool?
     private(set) var isBusy = false
@@ -24,7 +23,6 @@ final class ModelsAccountModel {
         switch step {
         case .credentials: return !account.trimmed.isEmpty && !password.isEmpty
         case .emailCode, .authenticatorCode: return !code.trimmed.isEmpty && (step == .authenticatorCode || !password.isEmpty)
-        case .captcha: return false
         }
     }
 
@@ -68,8 +66,8 @@ final class ModelsAccountModel {
             message = (String(localized: "Enter the code from your authenticator app."), false)
         case .captchaRequired:
             password = ""
-            step = .captcha
-            message = (String(localized: "MakerWorld asks for a check the bridge cannot do. Paste an access token below."), true)
+            step = .credentials
+            message = (String(localized: "MakerWorld asks for an extra check this app cannot do. Wait a while and try again."), true)
         case .unknown:
             message = (String(localized: "Unexpected response from the bridge."), true)
         }
@@ -87,22 +85,6 @@ final class ModelsAccountModel {
         }
     }
 
-    func savePastedToken() async {
-        isBusy = true
-        message = nil
-        defer { isBusy = false }
-        let token = pastedToken.trimmed
-        do {
-            let result = try await gateway.call { try await $0.setMakerWorldToken(token) }
-            tokenSet = result.tokenSet
-            pastedToken = ""
-            if result.tokenSet { step = .credentials }
-            message = (result.tokenSet ? String(localized: "Token saved.") : String(localized: "Token removed."), false)
-        } catch {
-            message = (MakerWorldImportModel.message(for: error), true)
-        }
-    }
-
     func logout() async {
         isBusy = true
         message = nil
@@ -115,14 +97,12 @@ final class ModelsAccountModel {
         }
     }
 
-    func showTokenPaste() { step = .captcha }
     func backToLogin() { step = .credentials; code = ""; message = nil }
 
     /// Wipes secrets when the sheet closes.
     func clearSecrets() {
         password = ""
         code = ""
-        pastedToken = ""
     }
 }
 

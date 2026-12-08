@@ -59,7 +59,7 @@ struct MakerWorldView: View {
         } header: {
             Text("Link to a model")
         } footer: {
-            Text("Open the model in MakerWorld, copy the address and paste it here. Downloading needs a MakerWorld token (Settings).")
+            Text("Open the model in MakerWorld, copy the address and paste it here. Downloading needs a MakerWorld account (Settings).")
         }
         .overlay { if model.phase == .resolving { ProgressView().accessibilityLabel("Finding model") } }
     }

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// MakerWorld account: sign in (e-mail, password, codes) or paste a token; shows the status and signs out.
+/// MakerWorld account: signed in, or asks for e-mail, password and codes. Signs out.
 struct ModelsAccountSheet: View {
     @State var model: ModelsAccountModel
     var onChange: () -> Void = {}
@@ -16,7 +16,7 @@ struct ModelsAccountSheet: View {
                             .disabled(model.isBusy || !model.gateway.canControl)
                     }
                 }
-                if model.step != .captcha { loginSection } else { tokenSection }
+                if model.tokenSet != true { loginSection }
                 if !model.gateway.canControl {
                     Section { Label("Sign in to the bridge first to sign in to MakerWorld.", systemImage: "lock") }
                 }
@@ -27,13 +27,11 @@ struct ModelsAccountSheet: View {
                     }
                 }
                 Section {
-                    if model.step == .captcha {
+                    if model.step != .credentials {
                         Button("Back to sign in") { model.backToLogin() }
-                    } else {
-                        Button("Paste access token") { model.showTokenPaste() }
                     }
                 } footer: {
-                    Text("Your password goes to the bridge once and is not stored anywhere; only the access token stays on the bridge. Use only your own account and respect the MakerWorld terms. This works through unofficial connections and may change.")
+                    Text("Your password goes to the bridge once and is not stored anywhere. Use only your own account and respect the MakerWorld terms. This works through unofficial connections and may change.")
                 }
             }
             .navigationTitle("MakerWorld account")
@@ -71,15 +69,4 @@ struct ModelsAccountSheet: View {
         } header: { Text("Sign in to MakerWorld") }
     }
 
-    @ViewBuilder private var tokenSection: some View {
-        Section {
-            SecureField("Access token", text: $model.pastedToken)
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-            Button("Save on the bridge") { Task { await model.savePastedToken(); onChange() } }
-                .disabled(model.pastedToken.isEmpty || model.isBusy || !model.gateway.canControl)
-        } header: { Text("Access token") } footer: {
-            Text("Sign in at makerworld.com in a browser and copy the value of the \"token\" cookie. The token expires after some time.")
-        }
-    }
 }

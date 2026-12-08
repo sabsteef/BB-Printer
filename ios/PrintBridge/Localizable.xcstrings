@@ -3946,6 +3946,16 @@
         }
       }
     },
+    "MakerWorld asks for an extra check this app cannot do. Wait a while and try again.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MakerWorld vraagt een extra controle die deze app niet kan doen. Wacht even en probeer het opnieuw."
+          }
+        }
+      }
+    },
     "MakerWorld downloads come without G-code, so every model has to be sliced first. Turn on the NAS slicer on the bridge to slice and print.": {
       "localizations": {
         "nl": {
@@ -4983,6 +4993,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Open de app"
+          }
+        }
+      }
+    },
+    "Open the model in MakerWorld, copy the address and paste it here. Downloading needs a MakerWorld account (Settings).": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open het model in MakerWorld, kopieer het adres en plak het hier. Downloaden vraagt een MakerWorld-account (Instellingen)."
           }
         }
       }
@@ -6574,6 +6594,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Inloggen bij MakerWorld"
+          }
+        }
+      }
+    },
+    "Sign in to MakerWorld first: Settings, MakerWorld account.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log eerst in bij MakerWorld: Instellingen, MakerWorld-account."
           }
         }
       }
@@ -10595,6 +10625,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Je wordt uitgelogd op dit toestel. Kijken kan nog, bedienen pas na opnieuw inloggen."
+          }
+        }
+      }
+    },
+    "Your MakerWorld sign-in has expired. Sign in again: Settings, MakerWorld account.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je MakerWorld-login is verlopen. Log opnieuw in: Instellingen, MakerWorld-account."
+          }
+        }
+      }
+    },
+    "Your password goes to the bridge once and is not stored anywhere. Use only your own account and respect the MakerWorld terms. This works through unofficial connections and may change.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je wachtwoord gaat één keer naar de bridge en wordt nergens bewaard. Gebruik alleen je eigen account en respecteer de voorwaarden van MakerWorld. Dit werkt via onofficiële verbindingen en kan veranderen."
           }
         }
       }

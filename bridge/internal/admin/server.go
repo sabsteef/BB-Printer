@@ -92,6 +92,7 @@ func New(o Options) (http.Handler, error) {
 	mux.HandleFunc("GET /{$}", s.home)
 	mux.HandleFunc("POST /setup", s.setup)
 	mux.HandleFunc("POST /login", s.login)
+	mux.HandleFunc("GET /lang/{lang}", s.setLanguage)
 	mux.HandleFunc("GET /style.css", s.asset("web/style.css", "text/css; charset=utf-8"))
 	mux.HandleFunc("GET /copy.js", s.asset("web/copy.js", "text/javascript; charset=utf-8"))
 	for path, h := range map[string]http.HandlerFunc{

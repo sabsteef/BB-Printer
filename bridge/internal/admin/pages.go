@@ -43,11 +43,25 @@ var (
 	devicePattern = regexp.MustCompile(`^[0-9a-f]{12}$`)
 )
 
+// langCookie keeps the language the viewer chose. English is the default, whatever the browser asks for.
+const langCookie = "bblang"
+
 func language(r *http.Request) string {
-	if strings.HasPrefix(strings.ToLower(strings.TrimSpace(r.Header.Get("Accept-Language"))), "nl") {
+	if c, err := r.Cookie(langCookie); err == nil && c.Value == "nl" {
 		return "nl"
 	}
 	return "en"
+}
+
+// setLanguage remembers the chosen language for a year and goes back to the page.
+func (s *server) setLanguage(w http.ResponseWriter, r *http.Request) {
+	lang := r.PathValue("lang")
+	if lang != "nl" {
+		lang = "en"
+	}
+	http.SetCookie(w, &http.Cookie{Name: langCookie, Value: lang, Path: "/", MaxAge: 365 * 24 * 60 * 60,
+		Secure: true, HttpOnly: true, SameSite: http.SameSiteLaxMode})
+	http.Redirect(w, r, "/", http.StatusSeeOther)
 }
 
 func (s *server) home(w http.ResponseWriter, r *http.Request) {

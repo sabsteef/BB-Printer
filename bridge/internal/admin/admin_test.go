@@ -431,8 +431,26 @@ func TestEveryFixedTextHasDutch(t *testing.T) {
 	}
 	r := newRig(t)
 	r.header = http.Header{"Accept-Language": {"nl-NL,nl;q=0.9"}}
-	if body := r.do("GET", "/", nil).Body.String(); !strings.Contains(body, "Kies het wachtwoord van deze pagina.") || !strings.Contains(body, `lang="nl"`) {
-		t.Fatal("not Dutch")
+	if body := r.do("GET", "/", nil).Body.String(); !strings.Contains(body, "Choose the password of this page.") || !strings.Contains(body, `<html lang="en">`) {
+		t.Fatal("English must be the default, whatever the browser asks for")
+	}
+	w := r.do("GET", "/lang/nl", nil)
+	var lang *http.Cookie
+	for _, c := range w.Result().Cookies() {
+		if c.Name == langCookie {
+			lang = c
+		}
+	}
+	if w.Code != http.StatusSeeOther || lang == nil || lang.Value != "nl" || !lang.Secure || !lang.HttpOnly {
+		t.Fatalf("choose Dutch: %d %+v", w.Code, lang)
+	}
+	r.header = http.Header{"Cookie": {langCookie + "=nl"}}
+	if body := r.do("GET", "/", nil).Body.String(); !strings.Contains(body, "Kies het wachtwoord van deze pagina.") || !strings.Contains(body, `<html lang="nl">`) {
+		t.Fatal("not Dutch after choosing it")
+	}
+	r.header = http.Header{"Cookie": {langCookie + "=fr"}}
+	if body := r.do("GET", "/", nil).Body.String(); !strings.Contains(body, `<html lang="en">`) {
+		t.Fatal("an unknown language must fall back to English")
 	}
 }
 

@@ -2,7 +2,8 @@ package admin
 
 // dutch translates the fixed texts of the page; a text without a translation stays English.
 var dutch = map[string]string{
-	"Printer": "Printer", "Fingerprint": "Vingerafdruk", "Cancel": "Annuleren", "Check": "Controleer", "Serial": "Serienummer",
+	"Language": "Taal",
+	"Printer":  "Printer", "Fingerprint": "Vingerafdruk", "Cancel": "Annuleren", "Check": "Controleer", "Serial": "Serienummer",
 	"IP address": "IP-adres", "Serial number": "Serienummer", "Access code": "Toegangscode", "Connected to": "Verbonden met",
 	"Change the printer": "Printer wijzigen", "Set up the printer": "Printer instellen", "Trust and save": "Vertrouw en bewaar",
 	"The printer at this address shows this certificate:": "De printer op dit adres toont dit certificaat:",

@@ -63,10 +63,13 @@ nonisolated struct AMSSceneLayout: Equatable {
     static let housingPad: CGFloat = 2
     static func pillWidth(large: Bool) -> CGFloat { large ? 34 : 26 }
     static let unitGap: CGFloat = 8
-    static let nozzleDX: CGFloat = 14
-    static let headWidth: CGFloat = 52
-    static let headHeight: CGFloat = 44
-    static let nozzleHeight: CGFloat = 12
+    /// The Toolhead image (390 x 479): filament inlets at 24.5% and 75.3% of its width, nozzle tips at the bottom.
+    static let headImage = CGSize(width: 390, height: 479)
+    static let inletLeft: CGFloat = 95.5 / 390, inletRight: CGFloat = 293.5 / 390
+    static let nozzleLeft: CGFloat = 135.5 / 390, nozzleRight: CGFloat = 253.5 / 390
+    static let headWidth: CGFloat = 72
+    static let headHeight: CGFloat = 72 * 479 / 390
+    static let nozzleHeight: CGFloat = 6
     static let feedGap: CGFloat = 30
 
     static func spoolHeight(large: Bool) -> CGFloat { large ? 124 : 78 }
@@ -87,7 +90,8 @@ nonisolated struct AMSSceneLayout: Equatable {
 
     func nozzleX(_ side: Side, dual: Bool) -> CGFloat {
         guard dual else { return midX }
-        return side == .left ? midX - Self.nozzleDX : midX + Self.nozzleDX
+        let x0 = midX - Self.headWidth / 2
+        return x0 + Self.headWidth * (side == .left ? Self.inletLeft : Self.inletRight)
     }
 
     /// `dual` keeps both halves (and the separator) even when a half shows no unit.

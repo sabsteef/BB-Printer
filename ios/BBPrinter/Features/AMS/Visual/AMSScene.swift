@@ -399,35 +399,19 @@ struct AMSScene<Wrap: View>: View {
 
     // MARK: Toolhead
 
-    /// The printhead from the front: two filament inlets on top (the active one teal), a fan, two nozzles below.
+    /// The printhead image; the feed lines end on its inlets, and the nozzle that prints gets a teal dot under its tip.
     private func toolhead(_ l: AMSSceneLayout) -> some View {
-        let head = CGRect(x: l.midX - AMSSceneLayout.headWidth / 2, y: l.toolTop + 6, width: AMSSceneLayout.headWidth,
-                          height: AMSSceneLayout.headHeight - 6)
+        let head = CGRect(x: l.midX - AMSSceneLayout.headWidth / 2, y: l.toolTop, width: AMSSceneLayout.headWidth,
+                          height: AMSSceneLayout.headHeight)
         let shown = extruders.filter { dual || $0.id == 0 }
-        return Canvas { ctx, _ in
-            let body = Path(roundedRect: head, cornerRadii: .init(topLeading: 8, bottomLeading: 4, bottomTrailing: 4, topTrailing: 8))
-            ctx.fill(body, with: .linearGradient(Gradient(colors: [AMSScenePalette.color(0xA3AAB2), AMSScenePalette.color(0x6B727B)]),
-                                                 startPoint: CGPoint(x: head.midX, y: head.minY), endPoint: CGPoint(x: head.midX, y: head.maxY)))
-            ctx.stroke(body, with: .color(.white.opacity(0.25)), lineWidth: 1)
-            // Fan
-            let r = min(head.width, head.height) * 0.26
-            let fan = CGRect(x: head.midX - r, y: head.midY - r, width: r * 2, height: r * 2)
-            ctx.fill(Path(ellipseIn: fan), with: .color(AMSScenePalette.color(0x3A4048)))
-            ctx.stroke(Path(ellipseIn: fan.insetBy(dx: r * 0.35, dy: r * 0.35)), with: .color(AMSScenePalette.color(0xB8BEC5)), lineWidth: 1.5)
-            ctx.fill(Path(ellipseIn: fan.insetBy(dx: r * 0.7, dy: r * 0.7)), with: .color(AMSScenePalette.color(0xB8BEC5)))
-            for extruder in shown {
-                let side: AMSSceneLayout.Side = extruder.id == 1 ? .left : .right
-                let x = l.nozzleX(dual ? side : .right, dual: dual)
-                // Inlet on top
-                let inlet = CGRect(x: x - 5, y: l.toolTop, width: 10, height: 9)
-                ctx.fill(Path(roundedRect: inlet, cornerRadius: 2), with: .color(extruder.isActive ? AMSScenePalette.teal : AMSScenePalette.color(0xD5DAE0)))
-                // Nozzle below
-                let block = CGRect(x: x - 6, y: head.maxY - 1, width: 12, height: AMSSceneLayout.nozzleHeight * 0.6)
-                ctx.fill(Path(roundedRect: block, cornerRadius: 2), with: .color(AMSScenePalette.color(0x2A2F35)))
-                var tip = Path()
-                tip.move(to: CGPoint(x: x - 3, y: block.maxY)); tip.addLine(to: CGPoint(x: x + 3, y: block.maxY))
-                tip.addLine(to: CGPoint(x: x, y: block.maxY + AMSSceneLayout.nozzleHeight * 0.4)); tip.closeSubpath()
-                ctx.fill(tip, with: .color(extruder.isActive ? AMSScenePalette.teal : AMSScenePalette.color(0x8A929C)))
+        return ZStack {
+            at(head) { Image("Toolhead").resizable() }
+            ForEach(shown.filter(\.isActive)) { extruder in
+                let fraction = extruder.id == 1 && dual ? AMSSceneLayout.nozzleLeft : AMSSceneLayout.nozzleRight
+                Circle().fill(AMSScenePalette.teal)
+                    .frame(width: 6, height: 6)
+                    .shadow(color: AMSScenePalette.teal, radius: 4)
+                    .position(x: head.minX + head.width * fraction, y: head.maxY + 4)
             }
         }
         .accessibilityHidden(true)

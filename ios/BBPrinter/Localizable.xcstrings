@@ -8739,6 +8739,16 @@
         }
       }
     },
+    "The printer no longer reports this AMS.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De printer meldt deze AMS niet meer."
+          }
+        }
+      }
+    },
     "The printer recovers by itself after a missed step.": {
       "localizations": {
         "nl": {

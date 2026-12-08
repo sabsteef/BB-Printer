@@ -58,7 +58,7 @@ struct DevicesHomeView: View {
             case .motion, .ams: EmptyView()
             }
         }
-        .navigationDestination(item: $amsRoute) { AMSDetailView(dashboard: model, initialUnitID: $0.unitID) }
+        .navigationDestination(item: $amsRoute) { AMSDetailView(dashboard: model, initialUnitID: $0.unitID, solo: $0.solo) }
         .navigationDestination(isPresented: $showsMotion) {
             if let status = model.status { MotionPage(dashboard: model, status: status, controls: controls) }
         }

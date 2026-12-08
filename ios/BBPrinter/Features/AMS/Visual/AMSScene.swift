@@ -31,6 +31,8 @@ struct AMSScene<Wrap: View>: View {
     let extruders: [PrinterStatus.Extruder]
     var nozzleDiameter: String?
     var isLarge = false
+    /// One unit drawn as large as the width allows, without tabs, feed lines and printhead (full-screen view).
+    var isSolo = false
     /// A unit requested from outside (dashboard link, tab tap): its side switches to it.
     var selectedUnitID: Int?
     /// Unit drawn with a highlight outline (detail screen).
@@ -45,12 +47,12 @@ struct AMSScene<Wrap: View>: View {
     @State private var picked: [AMSSceneLayout.Side: AMSSceneTabs.Item] = [:]
 
     init(ams: AMSStatus, activeTray: TrayRef?, extruders: [PrinterStatus.Extruder], nozzleDiameter: String? = nil, isLarge: Bool = false,
-         selectedUnitID: Int? = nil, highlightedUnitID: Int? = nil, selectedSlot: AMSSlotRef? = nil,
+         isSolo: Bool = false, selectedUnitID: Int? = nil, highlightedUnitID: Int? = nil, selectedSlot: AMSSlotRef? = nil,
          onShownChange: ((AMSSceneTabs.Shown) -> Void)? = nil,
          onSelectTab: ((AMSSceneLayout.Side, AMSSceneTabs.Item) -> Void)? = nil,
          @ViewBuilder wrap: @escaping (AMSSceneTarget, AnyView) -> Wrap) {
         self.ams = ams; self.activeTray = activeTray; self.extruders = extruders; self.nozzleDiameter = nozzleDiameter
-        self.isLarge = isLarge; self.selectedUnitID = selectedUnitID; self.highlightedUnitID = highlightedUnitID; self.selectedSlot = selectedSlot
+        self.isLarge = isLarge || isSolo; self.isSolo = isSolo; self.selectedUnitID = selectedUnitID; self.highlightedUnitID = highlightedUnitID; self.selectedSlot = selectedSlot
         self.onShownChange = onShownChange
         self.onSelectTab = onSelectTab; self.wrap = wrap
     }
@@ -58,7 +60,7 @@ struct AMSScene<Wrap: View>: View {
     private typealias Side = AMSSceneLayout.Side
     private typealias Item = AMSSceneTabs.Item
 
-    private var dual: Bool { extruders.count >= 2 }
+    private var dual: Bool { !isSolo && extruders.count >= 2 }
     private var sides: [Side] { AMSSceneTabs.sides(dual: dual) }
 
     /// What a half currently shows: a unit, or the external spool (a missing report entry draws as empty).
@@ -97,30 +99,43 @@ struct AMSScene<Wrap: View>: View {
     private func layout(width: CGFloat) -> AMSSceneLayout {
         AMSSceneLayout(width: width, units: shown.map {
             .init(id: $0.id, slotCount: max($0.unit?.slots.count ?? 1, 1), isHighTemp: $0.unit.map(AMSVisual.isHighTemp) ?? false, side: $0.side)
-        }, large: isLarge, dual: dual)
+        }, large: isLarge, dual: dual, solo: isSolo)
+    }
+
+    /// Solo leaves out the tab row on top and everything below the housing.
+    private var soloTop: CGFloat { isSolo ? AMSSceneLayout.tabsHeight : 0 }
+
+    private func visibleHeight(_ l: AMSSceneLayout) -> CGFloat {
+        isSolo ? l.housingBottom + 12 - soloTop : l.height
     }
 
     var body: some View {
         // The housing height follows the slot width, so the scene height depends on the real width.
-        let height = layout(width: sceneWidth).height
+        let height = visibleHeight(layout(width: sceneWidth))
         GeometryReader { geo in
             let l = layout(width: geo.size.width)
             ZStack(alignment: .topLeading) {
-                RoundedRectangle(cornerRadius: Radius.card).fill(AMSScenePalette.surface)
-                    .overlay { RoundedRectangle(cornerRadius: Radius.card).strokeBorder(Color.white.opacity(0.08), lineWidth: 1) }
-                lines(l)
+                if !isSolo { lines(l) }
                 ForEach(shown, id: \.id) { item in
                     if let frame = l.units.first(where: { $0.id == item.id }) {
                         if let unit = item.unit { unitView(unit, frame, l) } else if let spool = item.external { externalView(spool, frame) }
                     }
                 }
-                toolhead(l)
-                chips(l)
+                if !isSolo {
+                    toolhead(l)
+                    chips(l)
+                }
                 targets(l)
             }
+            .offset(y: -soloTop)
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { sceneWidth = $0 }
         .frame(height: height)
+        .clipShape(Rectangle().inset(by: isSolo ? 0 : -40))
+        .background {
+            RoundedRectangle(cornerRadius: Radius.card).fill(AMSScenePalette.surface)
+                .overlay { RoundedRectangle(cornerRadius: Radius.card).strokeBorder(Color.white.opacity(0.08), lineWidth: 1) }
+        }
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .onAppear { adopt(selectedUnitID); onShownChange?(shownItems) }
         .onChange(of: selectedUnitID) { _, id in adopt(id) }
@@ -328,12 +343,12 @@ struct AMSScene<Wrap: View>: View {
         let panelTop = rect.maxY - rect.height * AMSSceneLayout.panelShare
         return VStack(spacing: isLarge ? 4 : 1) {
             Text(label)
-                .font(.system(size: isLarge ? 14 : 10, weight: active ? .bold : .medium))
+                .font(.system(size: isSolo ? 24 : isLarge ? 14 : 10, weight: active ? .bold : .medium))
                 .foregroundStyle(active ? AMSScenePalette.teal : (spool.isEmpty ? AMSScenePalette.muted : AMSScenePalette.text))
                 .lineLimit(1).minimumScaleFactor(0.6)
             if !spool.isEmpty {
                 Image(systemName: spool.remainPercent != nil ? "eye" : "pencil")
-                    .font(.system(size: isLarge ? 11 : 8))
+                    .font(.system(size: isSolo ? 18 : isLarge ? 11 : 8))
                     .foregroundStyle(AMSScenePalette.text.opacity(0.8))
             }
         }
@@ -346,17 +361,17 @@ struct AMSScene<Wrap: View>: View {
         let active = isActive(ref)
         return ZStack {
             if let material = spool.material {
-                Text(material).font((isLarge ? Font.footnote : Font.caption2).weight(.semibold))
+                Text(material).font((isSolo ? Font.title3 : isLarge ? Font.footnote : Font.caption2).weight(.semibold))
                     .foregroundStyle(active ? AMSScenePalette.teal : AMSScenePalette.text)
                     .lineLimit(1).minimumScaleFactor(0.45)
-                    .frame(width: rect.width - 2).position(x: rect.midX, y: AMSSceneLayout.labelTop + 7)
+                    .frame(width: rect.width - 2).position(x: rect.midX, y: AMSSceneLayout.labelTop + (isSolo ? 3 : 7))
             }
             if let remain = spool.remainPercent, !spool.isEmpty {
-                Capsule().fill(Color.white.opacity(0.15)).frame(width: rect.width - 8, height: 4)
+                Capsule().fill(Color.white.opacity(0.15)).frame(width: rect.width - (isSolo ? 24 : 8), height: isSolo ? 6 : 4)
                     .overlay(alignment: .leading) {
-                        Capsule().fill(Self.swatch(spool)).frame(width: (rect.width - 8) * CGFloat(remain) / 100)
+                        Capsule().fill(Self.swatch(spool)).frame(width: (rect.width - (isSolo ? 24 : 8)) * CGFloat(remain) / 100)
                     }
-                    .position(x: rect.midX, y: AMSSceneLayout.labelTop + 17)
+                    .position(x: rect.midX, y: AMSSceneLayout.labelTop + (isSolo ? 22 : 17))
             }
             at(rect) { AMSSpoolArt(spool: spool, isActive: active) }
             if selectedSlot == ref { selectionRing(rect.insetBy(dx: -3, dy: -3)) }
@@ -372,7 +387,7 @@ struct AMSScene<Wrap: View>: View {
         // Drop filled to the humidity: the percentage, or the level letter (A dry ... E wet) as a fifth.
         let level = unit.humidityPercent.map { Double($0) / 100 } ?? unit.humidityLevel.map { Double($0) / 5 } ?? 0
         return VStack(spacing: isLarge ? 6 : 3) {
-            let size: CGFloat = isLarge ? 22 : 14
+            let size: CGFloat = isSolo ? 30 : isLarge ? 22 : 14
             ZStack {
                 Image(systemName: "drop.fill").resizable().scaledToFit().foregroundStyle(AMSScenePalette.drop)
                     .mask(alignment: .bottom) { Rectangle().frame(height: size * min(max(level, 0.15), 1)) }
@@ -380,13 +395,13 @@ struct AMSScene<Wrap: View>: View {
             }
             .frame(width: size * 0.75, height: size)
             if let text = AMSVisual.humidityText(unit) {
-                Text(text).font(.system(size: isLarge ? 13 : 10, weight: .semibold)).foregroundStyle(AMSScenePalette.text)
+                Text(text).font(.system(size: isSolo ? 17 : isLarge ? 13 : 10, weight: .semibold)).foregroundStyle(AMSScenePalette.text)
                     .lineLimit(1).minimumScaleFactor(0.7)
             }
             if drying {
                 Rectangle().fill(Color.white.opacity(0.18)).frame(height: 1).padding(.horizontal, 4)
                 Image(systemName: "sun.max.fill")
-                    .font(.system(size: isLarge ? 16 : 11))
+                    .font(.system(size: isSolo ? 22 : isLarge ? 16 : 11))
                     .foregroundStyle(AMSScenePalette.heat)
             }
         }
@@ -439,7 +454,8 @@ struct AMSScene<Wrap: View>: View {
                          height: max(frame.housing.maxY - AMSSceneLayout.captionY + 6, Size.touchTarget))
         wrap(.unit(unitID: unit.id), AnyView(
             Color.clear.frame(width: hit.width, height: hit.height).contentShape(.rect)
-                .accessibilityLabel(AMSUnitSelection.accessibilityLabel(unit, dual: dual))))
+                .accessibilityLabel(isSolo ? AMSNaming.title(for: unit, in: ams.units) : AMSUnitSelection.accessibilityLabel(unit, dual: dual))
+                .accessibilityAddTraits(isSolo ? .isHeader : [])))
             .offset(x: hit.minX, y: hit.minY)
         ForEach(Array(zip(unit.slots, frame.spools).enumerated()), id: \.offset) { _, pair in
             let name = unit.id >= 128 ? AMSNaming.title(for: unit, in: ams.units) : String(localized: "Slot \(AMSVisual.slotLabel(unit: unit, slot: pair.0.id))")

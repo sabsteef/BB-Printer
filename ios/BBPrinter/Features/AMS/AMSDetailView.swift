@@ -1,8 +1,12 @@
 import SwiftUI
 
-/// AMS control: per unit the slots, environment and drying, plus load and unload.
+/// AMS control: per unit the slots, environment and drying, plus load and unload. With `solo` it shows one unit
+/// full width (opened by tapping that unit); without, both nozzle sides with tabs.
 struct AMSDetailView: View {
     let dashboard: DashboardModel
+    /// The one unit drawn full width; nil for the overview.
+    let soloUnitID: Int?
+    @State private var soloRoute: AMSUnitSelection.Route?
     @State private var control: AMSControlModel
     @State private var dryingUnit: AMSStatus.Unit?
     @State private var pending: Operation?
@@ -11,8 +15,9 @@ struct AMSDetailView: View {
     /// What each half of the scene draws (reported by the scene).
     @State private var shown: AMSSceneTabs.Shown?
 
-    init(dashboard: DashboardModel, initialUnitID: Int? = nil) {
+    init(dashboard: DashboardModel, initialUnitID: Int? = nil, solo: Bool = false) {
         self.dashboard = dashboard
+        soloUnitID = solo ? initialUnitID : nil
         _selectedUnitID = State(initialValue: initialUnitID)
         _control = State(initialValue: AMSControlModel(session: dashboard.session))
     }
@@ -66,11 +71,15 @@ struct AMSDetailView: View {
         ScrollView {
             VStack(spacing: Spacing.l) {
                 notices
-                if let ams, !(ams.units.isEmpty && ams.externalSpools.isEmpty) {
+                if let soloUnitID, let ams, !ams.units.contains(where: { $0.id == soloUnitID }) {
+                    ContentUnavailableView("No AMS found", systemImage: "shippingbox",
+                                           description: Text("The printer no longer reports this AMS."))
+                } else if let ams, !(ams.units.isEmpty && ams.externalSpools.isEmpty) {
                     Card {
                         VStack(alignment: .leading, spacing: Spacing.m) {
-                            AMSScene(ams: ams, activeTray: dashboard.status?.activeTray, extruders: dashboard.status?.extruders ?? [],
-                                     nozzleDiameter: dashboard.status?.nozzleDiameter, isLarge: true,
+                            AMSScene(ams: soloUnitID.map { ams.only(unitID: $0) } ?? ams, activeTray: dashboard.status?.activeTray,
+                                     extruders: dashboard.status?.extruders ?? [],
+                                     nozzleDiameter: dashboard.status?.nozzleDiameter, isLarge: true, isSolo: soloUnitID != nil,
                                      selectedUnitID: selectedUnitID, highlightedUnitID: currentUnitID(ams),
                                      selectedSlot: visibleSelection(ams),
                                      onShownChange: { shownChanged($0, ams: ams) },
@@ -91,8 +100,9 @@ struct AMSDetailView: View {
             .padding()
             .motionSafe(value: control.outcome)
         }
-        .navigationTitle("Filament")
+        .navigationTitle(soloTitle)
         .navigationBarTitleDisplayMode(.inline)
+        .navigationDestination(item: $soloRoute) { AMSDetailView(dashboard: dashboard, initialUnitID: $0.unitID, solo: true) }
         .sheet(item: $dryingUnit) { unit in
             DryingSheet(unit: unit, title: AMSNaming.title(for: unit, in: ams?.units ?? []), isBusy: control.isBusy) { filament, temp, hours in
                 await control.startDrying(amsID: unit.id, filament: filament, tempC: temp, hours: hours)
@@ -125,9 +135,17 @@ struct AMSDetailView: View {
         }
     }
 
+    private var soloTitle: String {
+        guard let soloUnitID, let units = ams?.units, let unit = units.first(where: { $0.id == soloUnitID }) else {
+            return String(localized: "Filament")
+        }
+        return AMSNaming.title(for: unit, in: units)
+    }
+
     /// Unit the card and highlight follow: the picked one while drawn, else a drawn one; nil when only Ext is drawn.
     private func currentUnitID(_ ams: AMSStatus) -> Int? {
-        AMSSceneTabs.visibleUnitID(preferred: selectedUnitID, shown: shown ?? defaultShown(ams))
+        if let soloUnitID { return soloUnitID }
+        return AMSSceneTabs.visibleUnitID(preferred: selectedUnitID, shown: shown ?? defaultShown(ams))
     }
 
     private func defaultShown(_ ams: AMSStatus) -> AMSSceneTabs.Shown {
@@ -139,6 +157,10 @@ struct AMSDetailView: View {
 
     /// The selected spool, only while it is drawn: Load/Unload never act on a hidden spool.
     private func visibleSelection(_ ams: AMSStatus) -> AMSSlotRef? {
+        if let soloUnitID {
+            guard let ref = AMSSpoolSelection.resolve(selectedSlot, in: ams), ref.amsID == soloUnitID else { return nil }
+            return ref
+        }
         guard let ref = AMSSpoolSelection.resolve(selectedSlot, in: ams),
               AMSSceneTabs.isShown(ref, in: shown ?? defaultShown(ams), ams: ams, dual: isDual) else { return nil }
         return ref
@@ -146,6 +168,7 @@ struct AMSDetailView: View {
 
     private func shownChanged(_ items: AMSSceneTabs.Shown, ams: AMSStatus) {
         shown = items
+        guard soloUnitID == nil else { return }
         if let ref = selectedSlot, !AMSSceneTabs.isShown(ref, in: items, ams: ams, dual: isDual) { selectedSlot = nil }
     }
 
@@ -171,7 +194,15 @@ struct AMSDetailView: View {
     private func sceneTarget(_ target: AMSSceneTarget, content: AnyView, ams: AMSStatus) -> some View {
         switch target {
         case .unit(let unitID):
-            Button { selectedUnitID = unitID } label: { content }.buttonStyle(.plain)
+            if soloUnitID == nil {
+                // The housing opens this unit full screen.
+                Button {
+                    selectedUnitID = unitID
+                    soloRoute = .init(unitID: unitID, solo: true)
+                } label: { content }.buttonStyle(.plain)
+            } else {
+                content
+            }
         case .slot(let ref):
             // A plain Button: tapping selects the spool (and its unit). Load/unload act on the selection.
             Button {

@@ -54,6 +54,16 @@ nonisolated struct AMSStatus: Equatable, Sendable {
     /// External spools; 255 feeds the main (right) extruder and 254 the left one on dual-nozzle printers.
     let externalSpools: [Spool]
 
+    init(units: [Unit], externalSpools: [Spool]) {
+        self.units = units
+        self.externalSpools = externalSpools
+    }
+
+    /// Only the given unit, no external spools: what the full-screen AMS view draws.
+    func only(unitID: Int) -> AMSStatus {
+        AMSStatus(units: units.filter { $0.id == unitID }, externalSpools: [])
+    }
+
     init(print: JSONValue?) {
         let units: [JSONValue] = print?["ams"]?["ams"]?.array ?? []
         self.units = units.compactMap(Self.unit)

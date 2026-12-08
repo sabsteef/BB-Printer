@@ -150,6 +150,7 @@ import Testing
     private struct Sample: View {
         let status: PrinterStatus
         let large: Bool
+        var solo = false
         var body: some View {
             VStack(alignment: .leading, spacing: Spacing.s) {
                 Card {
@@ -159,8 +160,8 @@ import Testing
                             Spacer()
                             if !large { Text("Meer").font(Typography.cardTitle).foregroundStyle(.tint) }
                         }
-                        AMSScene(ams: status.ams, activeTray: status.activeTray, extruders: status.extruders,
-                                 nozzleDiameter: status.nozzleDiameter, isLarge: large) { _, content in content }
+                        AMSScene(ams: solo ? status.ams.only(unitID: status.ams.units[0].id) : status.ams, activeTray: status.activeTray,
+                                 extruders: status.extruders, nozzleDiameter: status.nozzleDiameter, isLarge: large, isSolo: solo) { _, content in content }
                         if large {
                             HStack {
                                 Label("Drogen", systemImage: "sun.max").buttonStyleLike()
@@ -196,15 +197,16 @@ import Testing
 
     @Test func `renders light and dark PNGs`() throws {
         try FileManager.default.createDirectory(atPath: Self.outputDir, withIntermediateDirectories: true)
-        let cases: [(String, Bool)] = [("two", false), ("two", true), ("ht", false), ("single", false), ("single", true)]
-        for (variant, large) in cases {
+        let cases: [(String, Bool, Bool)] = [("two", false, false), ("two", true, false), ("ht", false, false), ("single", false, false),
+                                             ("single", true, false), ("two", true, true)]
+        for (variant, large, solo) in cases {
             let status = try Self.variant(variant)
             for (scheme, style) in [(ColorScheme.light, UIUserInterfaceStyle.light), (.dark, .dark)] {
-                let renderer = ImageRenderer(content: Sample(status: status, large: large).environment(\.colorScheme, scheme))
+                let renderer = ImageRenderer(content: Sample(status: status, large: large, solo: solo).environment(\.colorScheme, scheme))
                 renderer.scale = 3
                 var png: Data?
                 UITraitCollection(userInterfaceStyle: style).performAsCurrent { png = renderer.uiImage?.pngData() }
-                try #require(png).write(to: URL(fileURLWithPath: "\(Self.outputDir)/\(large ? "detail" : "dashboard")-\(variant)-\(scheme == .dark ? "dark" : "light").png"))
+                try #require(png).write(to: URL(fileURLWithPath: "\(Self.outputDir)/\(solo ? "solo" : large ? "detail" : "dashboard")-\(variant)-\(scheme == .dark ? "dark" : "light").png"))
             }
         }
     }

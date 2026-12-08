@@ -71,6 +71,10 @@ nonisolated struct AMSSceneLayout: Equatable {
     static let headHeight: CGFloat = 72 * 479 / 390
     static let nozzleHeight: CGFloat = 6
     static let feedGap: CGFloat = 30
+    // The full-screen view of one unit (solo)
+    static let soloMaxSlotWidth: CGFloat = 150
+    static let soloSpoolHeight: CGFloat = 320
+    static let soloPillWidth: CGFloat = 44
 
     static func spoolHeight(large: Bool) -> CGFloat { large ? 124 : 78 }
     /// Spool width / height (the SpoolFrame image is 370 x 851) and the slot share it fills: the housing is only as tall
@@ -95,11 +99,12 @@ nonisolated struct AMSSceneLayout: Equatable {
     }
 
     /// `dual` keeps both halves (and the separator) even when a half shows no unit.
-    init(width: CGFloat, units specs: [UnitSpec], large: Bool, dual: Bool = false) {
+    /// `solo` draws one unit as large as the width allows (the full-screen AMS view).
+    init(width: CGFloat, units specs: [UnitSpec], large: Bool, dual: Bool = false, solo: Bool = false) {
         self.width = width
         isLarge = large
         midX = width / 2
-        let pw = Self.pillWidth(large: large)
+        let pw = solo ? Self.soloPillWidth : Self.pillWidth(large: large)
         pillWidth = pw
         let hasLeft = dual || specs.contains { $0.side == .left }, hasRight = dual || specs.contains { $0.side == .right }
         dashedX = hasLeft && hasRight ? width / 2 : nil
@@ -118,10 +123,10 @@ nonisolated struct AMSSceneLayout: Equatable {
             guard !group.isEmpty, let region = regions[side] else { return nil }
             let fixed = group.reduce(CGFloat(0)) { acc, _ in acc + 2 * Self.housingPad + pw + 3 } + CGFloat(group.count - 1) * Self.unitGap
             let slots = group.reduce(0) { $0 + $1.slotCount }
-            return (side, min(Self.maxSlotWidth(large: large), (region.upperBound - region.lowerBound - fixed) / CGFloat(slots)))
+            return (side, min(solo ? Self.soloMaxSlotWidth : Self.maxSlotWidth(large: large), (region.upperBound - region.lowerBound - fixed) / CGFloat(slots)))
         })
         let needed = (slotWidths.values.max() ?? 0) / (Self.spoolAspect * Self.spoolFill)
-        let sh = min(Self.spoolHeight(large: large), max(needed.rounded(.up), 24))
+        let sh = min(solo ? Self.soloSpoolHeight : Self.spoolHeight(large: large), max(needed.rounded(.up), 24))
         spoolHeight = sh
         var frames: [UnitFrame] = []
         for side in [Side.left, .right] {

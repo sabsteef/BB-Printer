@@ -19,7 +19,9 @@ struct AMSCard: View {
                     if dashboard == nil {
                         content
                     } else {
-                        Button { route = .init(unitID: AMSUnitSelection.unitID(for: target, in: ams.units)) } label: { content }
+                        // A unit opens full screen; an external spool opens the overview.
+                        let unitID = AMSUnitSelection.unitID(for: target, in: ams.units)
+                        Button { route = .init(unitID: unitID, solo: unitID != nil) } label: { content }
                             .buttonStyle(.plain)
                     }
                 }

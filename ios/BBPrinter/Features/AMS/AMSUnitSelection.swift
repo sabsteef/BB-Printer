@@ -2,8 +2,11 @@ import Foundation
 
 /// Which AMS unit the detail screen shows. Pure so it is unit-tested.
 nonisolated enum AMSUnitSelection {
-    /// Navigation value from the dashboard: `unitID` nil means "first unit" ("Meer").
-    struct Route: Hashable { let unitID: Int? }
+    /// Navigation value from the dashboard: `unitID` nil means "first unit" ("Meer"); `solo` opens that one unit full screen.
+    struct Route: Hashable {
+        let unitID: Int?
+        var solo = false
+    }
 
     /// The requested unit when it exists, else the first unit, else nil.
     static func resolve(_ requested: Int?, in units: [AMSStatus.Unit]) -> Int? {

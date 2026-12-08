@@ -10,7 +10,9 @@ nonisolated struct TrayRef: Equatable, Sendable {
         guard let packed, packed >= 0 else { return nil }
         amsID = (packed >> 8) & 0xFF
         slot = packed & 0xFF
-        if amsID == 0xFF && slot == 0xFF { return nil }
+        // Slot 0xFF means nothing is loaded: idle extruders report 0xFFFF and 0xFEFF (live 2026-12-08), while a
+        // loaded external spool is 0xFF00 / 0xFE00.
+        if slot == 0xFF { return nil }
     }
 
     init(amsID: Int, slot: Int) {

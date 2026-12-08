@@ -35,6 +35,8 @@ struct AMSScene<Wrap: View>: View {
     var isSolo = false
     /// A unit requested from outside (dashboard link, tab tap): its side switches to it.
     var selectedUnitID: Int?
+    /// An external spool requested from outside (dashboard tap): its side switches to Ext.
+    var selectedExternalID: Int?
     /// Unit drawn with a highlight outline (detail screen).
     var highlightedUnitID: Int?
     /// Spool drawn with a teal selection ring (detail screen).
@@ -47,12 +49,12 @@ struct AMSScene<Wrap: View>: View {
     @State private var picked: [AMSSceneLayout.Side: AMSSceneTabs.Item] = [:]
 
     init(ams: AMSStatus, activeTray: TrayRef?, extruders: [PrinterStatus.Extruder], nozzleDiameter: String? = nil, isLarge: Bool = false,
-         isSolo: Bool = false, selectedUnitID: Int? = nil, highlightedUnitID: Int? = nil, selectedSlot: AMSSlotRef? = nil,
+         isSolo: Bool = false, selectedUnitID: Int? = nil, selectedExternalID: Int? = nil, highlightedUnitID: Int? = nil, selectedSlot: AMSSlotRef? = nil,
          onShownChange: ((AMSSceneTabs.Shown) -> Void)? = nil,
          onSelectTab: ((AMSSceneLayout.Side, AMSSceneTabs.Item) -> Void)? = nil,
          @ViewBuilder wrap: @escaping (AMSSceneTarget, AnyView) -> Wrap) {
         self.ams = ams; self.activeTray = activeTray; self.extruders = extruders; self.nozzleDiameter = nozzleDiameter
-        self.isLarge = isLarge || isSolo; self.isSolo = isSolo; self.selectedUnitID = selectedUnitID; self.highlightedUnitID = highlightedUnitID; self.selectedSlot = selectedSlot
+        self.isLarge = isLarge || isSolo; self.isSolo = isSolo; self.selectedUnitID = selectedUnitID; self.selectedExternalID = selectedExternalID; self.highlightedUnitID = highlightedUnitID; self.selectedSlot = selectedSlot
         self.onShownChange = onShownChange
         self.onSelectTab = onSelectTab; self.wrap = wrap
     }
@@ -137,7 +139,11 @@ struct AMSScene<Wrap: View>: View {
                 .overlay { RoundedRectangle(cornerRadius: Radius.card).strokeBorder(Color.white.opacity(0.08), lineWidth: 1) }
         }
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
-        .onAppear { adopt(selectedUnitID); onShownChange?(shownItems) }
+        .onAppear {
+            adopt(selectedUnitID)
+            if let id = selectedExternalID { picked[AMSSceneTabs.side(ofExternal: id, dual: dual)] = .external }
+            onShownChange?(shownItems)
+        }
         .onChange(of: selectedUnitID) { _, id in adopt(id) }
         .onChange(of: shownItems) { _, items in onShownChange?(items) }
     }

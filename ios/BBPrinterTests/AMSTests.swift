@@ -66,7 +66,7 @@ import Testing
     }
 
     @Test(arguments: [(0, TrayRef?.some(.init(amsID: 0, slot: 0))), (0x0102, .some(.init(amsID: 1, slot: 2))),
-                      (0xFFFF, nil), (-1, nil)])
+                      (0xFFFF, nil), (0xFEFF, nil), (0x01FF, nil), (0xFF00, .some(.init(amsID: 255, slot: 0))), (-1, nil)])
     func `decodes packed tray references`(packed: Int, expected: TrayRef?) {
         #expect(TrayRef(packed: packed) == expected)
     }

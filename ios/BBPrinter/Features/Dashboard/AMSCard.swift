@@ -21,7 +21,8 @@ struct AMSCard: View {
                     } else {
                         // A unit opens full screen; an external spool opens the overview.
                         let unitID = AMSUnitSelection.unitID(for: target, in: ams.units)
-                        Button { route = .init(unitID: unitID, solo: unitID != nil) } label: { content }
+                        let externalID: Int? = if case .slot(let ref) = target, ref.amsID >= 254 { ref.amsID } else { nil }
+                        Button { route = .init(unitID: unitID, solo: unitID != nil, externalID: externalID) } label: { content }
                             .buttonStyle(.plain)
                     }
                 }

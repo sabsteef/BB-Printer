@@ -6,6 +6,8 @@ nonisolated enum AMSUnitSelection {
     struct Route: Hashable {
         let unitID: Int?
         var solo = false
+        /// The external spool tapped (254 left, 255 right): the overview opens with Ext on that side.
+        var externalID: Int? = nil
     }
 
     /// The requested unit when it exists, else the first unit, else nil.

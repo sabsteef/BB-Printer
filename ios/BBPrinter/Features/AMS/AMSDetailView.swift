@@ -15,8 +15,13 @@ struct AMSDetailView: View {
     /// What each half of the scene draws (reported by the scene).
     @State private var shown: AMSSceneTabs.Shown?
 
-    init(dashboard: DashboardModel, initialUnitID: Int? = nil, solo: Bool = false) {
+    /// External spool to show on its side when the overview opens (254 left, 255 right).
+    private let initialExternalID: Int?
+
+    init(dashboard: DashboardModel, initialUnitID: Int? = nil, solo: Bool = false, externalID: Int? = nil) {
         self.dashboard = dashboard
+        initialExternalID = externalID
+        _selectedSlot = State(initialValue: externalID.map { AMSSlotRef(amsID: $0, slot: 0) })
         soloUnitID = solo ? initialUnitID : nil
         _selectedUnitID = State(initialValue: initialUnitID)
         _control = State(initialValue: AMSControlModel(session: dashboard.session))
@@ -80,7 +85,7 @@ struct AMSDetailView: View {
                             AMSScene(ams: soloUnitID.map { ams.only(unitID: $0) } ?? ams, activeTray: dashboard.status?.activeTray,
                                      extruders: dashboard.status?.extruders ?? [],
                                      nozzleDiameter: dashboard.status?.nozzleDiameter, isLarge: true, isSolo: soloUnitID != nil,
-                                     selectedUnitID: selectedUnitID, highlightedUnitID: currentUnitID(ams),
+                                     selectedUnitID: selectedUnitID, selectedExternalID: initialExternalID, highlightedUnitID: currentUnitID(ams),
                                      selectedSlot: visibleSelection(ams),
                                      onShownChange: { shownChanged($0, ams: ams) },
                                      onSelectTab: { _, item in if case .unit(let id) = item { selectedUnitID = id } }) { target, content in

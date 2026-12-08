@@ -209,7 +209,8 @@ func trayInUse(state map[string]any, amsID, slot int) bool {
 }
 
 // decodeTrayRef turns a snow or tray_now value into {ams id, slot}; {-1, -1} when it names no tray.
-//   - above 0xFF: snow encoding ams_id<<8 | slot (0xFF00 = external 255, 0xFE00 = external 254);
+//   - above 0xFF: snow encoding ams_id<<8 | slot (0xFF00 = external 255, 0xFE00 = external 254); slot 0xFF means
+//     nothing is loaded (live 2026-12-08: idle extruders report 0xFFFF and 0xFEFF);
 //   - 0-15: legacy tray_now for AMS 0-3, ams*4+slot;
 //   - 128-135: AMS HT unit id (single tray); 254/255: external spool, the id itself.
 //
@@ -218,6 +219,9 @@ func decodeTrayRef(n int) [2]int {
 	switch {
 	case n > 0xFF:
 		ams, slot := n>>8, n&0xFF
+		if slot == 0xFF {
+			return [2]int{-1, -1}
+		}
 		if isExternal(ams) || isHT(ams) {
 			slot = 0
 		}

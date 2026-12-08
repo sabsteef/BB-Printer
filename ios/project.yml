@@ -37,6 +37,9 @@ targets:
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
         TARGETED_DEVICE_FAMILY: "1,2"
+        # Keep in step with the widget extension below; sideloading tools need both.
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
       configs:
         Debug:
           APS_ENVIRONMENT: development

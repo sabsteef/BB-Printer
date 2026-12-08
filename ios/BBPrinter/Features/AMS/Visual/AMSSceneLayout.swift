@@ -70,9 +70,9 @@ nonisolated struct AMSSceneLayout: Equatable {
     static let feedGap: CGFloat = 30
 
     static func spoolHeight(large: Bool) -> CGFloat { large ? 124 : 78 }
-    /// Spool width / height (the drawn spool box is 78 x 150) and the slot share it fills: the housing is only as tall
+    /// Spool width / height (the SpoolFrame image is 370 x 851) and the slot share it fills: the housing is only as tall
     /// as the widest slot needs, so narrow slots do not leave empty space above and below the spools.
-    static let spoolAspect: CGFloat = 78.0 / 150.0
+    static let spoolAspect: CGFloat = 370.0 / 851.0
     static let spoolFill: CGFloat = 1.12
     /// Share of the spool height covered by the front panel that carries the slot labels.
     static let panelShare: CGFloat = 0.44

@@ -37,6 +37,15 @@ nonisolated enum AMSVisual {
     }
 
 
+    /// Mix toward white by `amount` (0...1).
+    static func lighter(_ color: RGB, by amount: Double) -> RGB {
+        RGB(red: color.red + (1 - color.red) * amount, green: color.green + (1 - color.green) * amount,
+            blue: color.blue + (1 - color.blue) * amount)
+    }
+
+    /// Tint for the filament image: dark colours are lifted a little so the windings stay visible.
+    static func spoolTint(_ color: RGB) -> RGB { color.relativeLuminance < 0.25 ? lighter(color, by: 0.25) : color }
+
     /// Dark-grey-safe shade of a filament colour (0...1 multiplier), used for the spool rims.
     static func shade(_ color: RGB, by factor: Double) -> RGB {
         RGB(red: min(1, color.red * factor), green: min(1, color.green * factor), blue: min(1, color.blue * factor))

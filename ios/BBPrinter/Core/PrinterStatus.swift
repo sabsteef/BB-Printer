@@ -77,6 +77,8 @@ nonisolated struct PrinterStatus: Sendable, Equatable {
     let isHomed: Bool
     /// `ams_status` high byte 1 (0x1xx): a filament change is running and the nozzle may stay hot.
     let filamentChangeActive: Bool
+    /// The plate on the heated bed as the printer detects it; nil when it reports none.
+    let plate: BuildPlate?
 
     /// The progress to show: loading the file while the printer prepares, the print itself after that.
     var shownPercent: Int {
@@ -118,6 +120,7 @@ nonisolated struct PrinterStatus: Sendable, Equatable {
         isHomed = Self.homed(print?["home_flag"]?.int)
         filamentChangeActive = print?["ams_status"]?.int.map { ($0 >> 8) & 0xFF == 1 } ?? false
         chamber = Self.chamberTemperature(print, ctc: ctc)
+        plate = BuildPlate(code: print?["device"]?["plate"]?["cur_id"]?.string)
     }
 
     /// Multi-nozzle printers (H2D) report each extruder under `device.extruder.info` with

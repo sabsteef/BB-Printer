@@ -53,6 +53,7 @@ type Client struct {
 	lastRefresh time.Time
 	dryStarts   map[int]time.Time    // last accepted dry start per AMS unit
 	motionAt    map[string]time.Time // last accepted motion request per action
+	plate       *plateState          // last detected build plate, for logging changes
 
 	mqtt      mqtt.Client
 	done      chan struct{}
@@ -265,6 +266,7 @@ func (c *Client) HandleReport(payload []byte) error {
 	}
 	clean, _ := redact(report, c.accessCode).(map[string]any)
 	c.logRejections(clean)
+	c.notePlate(clean)
 	c.store.ApplyReport(clean, c.now())
 	return nil
 }

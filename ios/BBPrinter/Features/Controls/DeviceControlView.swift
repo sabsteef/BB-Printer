@@ -44,7 +44,12 @@ struct DeviceControlView: View {
             NozzleExtruderCard(status: status, enabled: enabled) { sheet = .nozzle(nil) }
             HStack(spacing: Spacing.m) {
                 tile("Heated bed", enabled: enabled) { sheet = .temperature(.bed) } value: {
-                    TempReadout(temperature: status.bed, numberFont: .body.weight(.semibold))
+                    VStack(alignment: .leading, spacing: 2) {
+                        TempReadout(temperature: status.bed, numberFont: .body.weight(.semibold))
+                        if let plate = status.plate {
+                            Text(plate.title).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                        }
+                    }
                 }
                 if status.hasChamberHeater || status.chamber != nil {
                     tile("Chamber", enabled: enabled && status.hasChamberHeater) { sheet = .temperature(.chamber) } value: {

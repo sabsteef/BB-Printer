@@ -33,12 +33,10 @@ struct SetupWizardView: View {
         }
         .sheet(item: $sheet) { sheet in
             if let session = model.session {
-                NavigationStack {
-                    switch sheet {
-                    case .printer: PrinterSettingsView(model: PrinterSettingsModel(session: session))
-                    case .ntfy: NtfySettingsView(model: NtfySettingsModel(session: session), session: session)
-                    case .makerWorld: MakerWorldTokenView(session: session)
-                    }
+                switch sheet {
+                case .printer: NavigationStack { PrinterSettingsView(model: PrinterSettingsModel(session: session)) }
+                case .ntfy: NavigationStack { NtfySettingsView(model: NtfySettingsModel(session: session), session: session) }
+                case .makerWorld: ModelsAccountSheet(model: ModelsAccountModel(gateway: SessionModelsGateway(session: session)))
                 }
             }
         }
@@ -185,7 +183,7 @@ struct SetupWizardView: View {
     @ViewBuilder private var extras: some View {
         Section {
             Button { sheet = .ntfy } label: { Label("Push notifications (ntfy)", systemImage: "bell.and.waves.left.and.right") }
-            Button { sheet = .makerWorld } label: { Label("MakerWorld token", systemImage: "key") }
+            Button { sheet = .makerWorld } label: { Label("MakerWorld account", systemImage: "person.crop.circle") }
         } footer: {
             Text("Both are optional and can be set later in Settings.")
         }

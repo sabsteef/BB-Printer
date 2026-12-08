@@ -7,6 +7,7 @@ struct SettingsView: View {
     @State private var confirmingLogout = false
     @State private var logoutNote: String?
     @State private var isUnpairing = false
+    @State private var showingMakerWorld = false
 
     private var client: BridgeClient { session.client }
 
@@ -37,7 +38,10 @@ struct SettingsView: View {
             }
             SettingsGroup(header: String(localized: "Printing settings")) {
                 SettingsLink(title: String(localized: "Printer connection"), symbol: "printer") { PrinterSettingsView(model: PrinterSettingsModel(session: session)) }
-                SettingsLink(title: String(localized: "MakerWorld token"), symbol: "key") { MakerWorldTokenView(session: session) }
+                Button { showingMakerWorld = true } label: {
+                    SettingsRowLabel(title: String(localized: "MakerWorld account"), symbol: "person.crop.circle")
+                }
+                .buttonStyle(.plain)
             }
             SettingsGroup(header: String(localized: "App")) {
                 LanguagePicker()
@@ -49,6 +53,9 @@ struct SettingsView: View {
                 .buttonStyle(.plain)
                 .disabled(isUnpairing)
             }
+        }
+        .sheet(isPresented: $showingMakerWorld) {
+            ModelsAccountSheet(model: ModelsAccountModel(gateway: SessionModelsGateway(session: session)))
         }
         .navigationTitle("Settings")
         .navigationBarTitleDisplayMode(.inline)

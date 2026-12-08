@@ -18,6 +18,7 @@ struct CameraView: View {
                 Image(uiImage: image)
                     .resizable()
                     .aspectRatio(contentMode: .fit)
+                    .modifier(CameraZoomModifier())
             } else if camera.display == .unavailable {
                 Palette.cardSurface.color
                 PrinterIllustration(state: IllustrationState(status: status))

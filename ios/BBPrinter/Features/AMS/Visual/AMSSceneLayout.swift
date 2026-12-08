@@ -29,11 +29,11 @@ nonisolated struct AMSSceneLayout: Equatable {
     // lid ends and the front of the tray starts as fractions of the height.
     static let housingImageAspect: CGFloat = 1016.0 / 576
     static let housingSlotCentres: [CGFloat] = [0.198, 0.399, 0.596, 0.802]
-    static let housingSlotWidth: CGFloat = 0.2
+    static let housingSlotWidth: CGFloat = 0.22
     static let housingLidBottom: CGFloat = 0.325
     static let housingFrontTop: CGFloat = 0.733
     /// Where the spools stand in the image: from the top of the lid area to behind the front of the tray.
-    static let housingSpoolTop: CGFloat = 0.13, housingSpoolBottom: CGFloat = 0.80
+    static let housingSpoolTop: CGFloat = 0.05, housingSpoolBottom: CGFloat = 0.85
 
     let width: CGFloat
     let units: [UnitFrame]

@@ -391,7 +391,7 @@ struct AMSScene<Wrap: View>: View {
                 Text(material).font((isSolo ? Font.title3 : isLarge ? Font.footnote : Font.caption2).weight(.semibold))
                     .foregroundStyle(active ? AMSScenePalette.teal : AMSScenePalette.text)
                     .lineLimit(1).minimumScaleFactor(0.45)
-                    .frame(width: rect.width - 2).position(x: rect.midX, y: AMSSceneLayout.labelTop + (isSolo ? 3 : 7))
+                    .frame(width: rect.width * 0.86).position(x: rect.midX, y: AMSSceneLayout.labelTop + (isSolo ? 3 : 7))
             }
             if let remain = spool.remainPercent, !spool.isEmpty {
                 Capsule().fill(Color.white.opacity(0.15)).frame(width: rect.width - (isSolo ? 24 : 8), height: isSolo ? 6 : 4)

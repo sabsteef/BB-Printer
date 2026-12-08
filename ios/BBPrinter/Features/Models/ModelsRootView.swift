@@ -114,7 +114,7 @@ struct ModelsRootView: View {
         case .forYou:
             VStack(spacing: Spacing.s) {
                 if home.recommended.servedTrending {
-                    StatusBanner(role: .info, message: String(localized: "MakerWorld has no personal recommendations for you right now, so this shows Trending."))
+                    StatusBanner(role: .info, message: String(localized: "For you could not be loaded from MakerWorld right now, so this shows Trending."))
                         .padding(.top, Spacing.s)
                 }
                 ModelsFeedContent(list: home.recommended.list, open: open, loadMore: { Task { await home.recommended.loadMore() } },

@@ -3056,6 +3056,16 @@
         }
       }
     },
+    "For you could not be loaded from MakerWorld right now, so this shows Trending.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voor jou kon nu niet van MakerWorld worden geladen, daarom zie je Trending."
+          }
+        }
+      }
+    },
     "From MakerWorld": {
       "localizations": {
         "nl": {
@@ -3962,16 +3972,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Downloads van MakerWorld bevatten geen G-code, dus elk model moet eerst geslicet worden. Zet de NAS-slicer op de bridge aan om te slicen en te printen."
-          }
-        }
-      }
-    },
-    "MakerWorld has no personal recommendations for you right now, so this shows Trending.": {
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MakerWorld heeft nu geen persoonlijke aanbevelingen voor je, daarom zie je hier Trending."
           }
         }
       }

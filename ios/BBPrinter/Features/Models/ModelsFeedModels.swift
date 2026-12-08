@@ -123,7 +123,7 @@ final class FeedList: CardListLoading {
     let gateway: any ModelsGateway
     let kind: ModelFeedKind
     var list = CardList()
-    /// For you came back as Trending (no personal recommendations from MakerWorld right now).
+    /// For you came back as Trending (MakerWorld did not deliver the personal feed, or no MakerWorld account).
     private(set) var servedTrending = false
 
     init(gateway: any ModelsGateway, kind: ModelFeedKind) {

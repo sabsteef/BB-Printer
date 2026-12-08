@@ -158,6 +158,11 @@ func (s *Service) feed(ctx context.Context, key string, offset, limit int) (Page
 			}
 		}
 		if key == forYouNavKey {
+			// The personal feed refuses a request without a seed (400 "field seed is not set", live 2026-12-08);
+			// 0 asks for a fresh one, later pages pass the seed it returned.
+			if !q.Has("seed") {
+				q.Set("seed", "0")
+			}
 			return s.navPage(ctx, key, pathMyForYou, q, offset, limit)
 		}
 		q.Set("navKey", key)
@@ -223,7 +228,12 @@ func (s *Service) navPage(ctx context.Context, navKey, path string, q url.Values
 	}
 	var ids []int64
 	for _, h := range n.Hits {
-		if id, ok := strings.CutPrefix(h.Key, "design:"); ok {
+		// "design:<id>" from nav2, "design_<id>" from the personal feed (live 2026-12-08); other keys are posts.
+		id, ok := strings.CutPrefix(h.Key, "design:")
+		if !ok {
+			id, ok = strings.CutPrefix(h.Key, "design_")
+		}
+		if ok {
 			if v, err := strconv.ParseInt(id, 10, 64); err == nil && v > 0 && len(ids) < limit {
 				ids = append(ids, v)
 			}

@@ -683,6 +683,32 @@ func TestPersonalFeedResolvesDesignKeys(t *testing.T) {
 	}
 }
 
+// Live shape 2026-12-08: the personal feed answers 400 "field seed is not set" without a seed, and lists keys
+// as "design_<id>".
+func TestPersonalFeedSendsSeedAndReadsUnderscoreKeys(t *testing.T) {
+	e := newBEnv(t, map[string]http.HandlerFunc{
+		"/v1/design-recommend-service/my/for-you": func(w http.ResponseWriter, r *http.Request) {
+			if !r.URL.Query().Has("seed") {
+				writeJSONBody(w, 400, `{"message":"field \"seed\" is not set"}`)
+				return
+			}
+			writeJSONBody(w, 200, `{"hits":[{"key":"design_11","type":0},{"key":"post_5","type":1},{"key":"design_22","type":0}],"hasMore":true}`)
+		},
+		"/v1/design-service/design/11": func(w http.ResponseWriter, _ *http.Request) { writeJSONBody(w, 200, `{"id":11,"title":"Benchy"}`) },
+		"/v1/design-service/design/22": func(w http.ResponseWriter, _ *http.Request) { writeJSONBody(w, 200, `{"id":22,"title":"Clip"}`) },
+	})
+	if err := e.svc.tokens.SetPair("acc", "ref"); err != nil {
+		t.Fatal(err)
+	}
+	p, err := e.svc.Feed(context.Background(), "recommended", 0, 3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if p.Source != "Foryou" || len(p.Items) != 2 || p.Items[0].ID != 11 || p.Items[1].ID != 22 {
+		t.Fatalf("want the personal feed, got source %q: %+v", p.Source, p.Items)
+	}
+}
+
 // Real design-detail shape (live-checked 2026-11-30): compatibility and plates under extention.modelInfo.
 func TestLiveProfileShapeStatuses(t *testing.T) {
 	e := newBEnv(t, map[string]http.HandlerFunc{

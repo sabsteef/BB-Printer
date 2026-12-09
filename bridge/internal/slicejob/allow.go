@@ -243,6 +243,9 @@ type PresetView struct {
 	ExternalOnly bool     `json:"external_only,omitempty"`
 	Default      bool     `json:"default,omitempty"`
 	BedTypesOK   []string `json:"bed_types_ok,omitempty"`
+	// TempMin and TempMax are the filament's nozzle band as the bridge accepts it (the app's spool setting offers it).
+	TempMin int `json:"temp_min,omitempty"`
+	TempMax int `json:"temp_max,omitempty"`
 }
 
 // BuildView renders the catalog for the app. Only nozzles with a machine are offered.
@@ -259,7 +262,7 @@ func (c Catalog) BuildView() View {
 		pv := PresetView{ID: p.ID, Kind: p.Kind, Name: p.Name, Nozzle: p.Nozzle, LayerHeight: p.LayerHeight, Quality: p.Quality,
 			FilamentType: p.FilamentType, ExternalOnly: p.ExternalOnly, Default: p.Default}
 		if r, ok := ruleFor(p); ok {
-			pv.FilamentID, pv.BedTypesOK = r.id, r.beds
+			pv.FilamentID, pv.BedTypesOK, pv.TempMin, pv.TempMax = r.id, r.beds, r.min, r.max
 		}
 		if p.Kind == sliceproto.KindProcess && !p.Default && baseName(p.Name) == defaultProcess[p.Nozzle] {
 			pv.Default = true

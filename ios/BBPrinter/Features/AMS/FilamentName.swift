@@ -16,12 +16,12 @@ nonisolated enum FilamentName {
         "GFR99": "Generic EVA", "GFR98": "Generic PHA",
     ]
 
-    /// Full name: the spool's own line ("PETG Matte"), else the generic profile ("Generic PETG HF"), else the
-    /// material. nil for an empty slot.
-    static func full(_ spool: AMSStatus.Spool) -> String? {
+    /// Full name: the spool's own line ("PETG Matte"), else the profile of its filament id from the slicer's
+    /// `catalog` or the generic table ("Generic PETG HF"), else the material. nil for an empty slot.
+    static func full(_ spool: AMSStatus.Spool, catalog: [String: String] = [:]) -> String? {
         guard let material = spool.material else { return nil }
         if let line = spool.subBrand { return line }
-        if let id = spool.trayInfoIdx, let name = generic[id] { return name }
+        if let id = spool.trayInfoIdx, let name = catalog[id] ?? generic[id] { return name }
         return material
     }
 
@@ -45,9 +45,10 @@ struct SpoolInfoRow: View {
     let name: String
     let spool: AMSStatus.Spool
     var calibration: SpoolCalibration?
+    var catalog: [String: String] = [:]
 
     var body: some View {
-        if let full = FilamentName.full(spool) {
+        if let full = FilamentName.full(spool, catalog: catalog) {
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text(verbatim: "\(name) · \(full)").font(Typography.cardTitle)
                 Text(FilamentName.details(spool)).font(.footnote).foregroundStyle(.secondary)

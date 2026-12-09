@@ -97,7 +97,8 @@ struct AMSDetailView: View {
                                 SpoolInfoRow(name: AMSSpoolSelection.name(ref, in: ams), spool: spool,
                                              calibration: SpoolCalibration.of(spool, extruder: AMSSpoolSelection.extruder(for: ref, in: ams),
                                                                               nozzleDiameter: dashboard.status?.nozzleDiameter.flatMap(Double.init),
-                                                                              table: dashboard.status?.calibrations ?? []))
+                                                                              table: dashboard.status?.calibrations ?? []),
+                                             catalog: SpoolSettingLimits.catalog(control.filaments))
                             }
                             actionRow(ams)
                         }
@@ -112,6 +113,7 @@ struct AMSDetailView: View {
             .padding()
             .motionSafe(value: control.outcome)
         }
+        .task { await control.loadFilaments() }
         .navigationTitle(soloTitle)
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(item: $soloRoute) { AMSDetailView(dashboard: dashboard, initialUnitID: $0.unitID, solo: true) }
@@ -122,7 +124,7 @@ struct AMSDetailView: View {
         }
         .sheet(item: $editingSpool) { ref in
             SpoolSettingSheet(ref: ref, title: ams.map { AMSSpoolSelection.name(ref, in: $0) } ?? "",
-                              spool: ams.flatMap { AMSSpoolSelection.spool(ref, in: $0) }, isBusy: control.isBusy,
+                              spool: ams.flatMap { AMSSpoolSelection.spool(ref, in: $0) }, presets: control.filaments, isBusy: control.isBusy,
                               failure: control.outcome.flatMap { if case .failed(let text) = $0 { text } else { nil } }) {
                 await control.setSlot($0)
             }

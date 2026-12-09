@@ -23,6 +23,9 @@ nonisolated struct SlicerPreset: Decodable, Sendable, Equatable, Identifiable {
     let isDefault: Bool
     /// Build plates this filament may be printed on (bridge rule); empty = any.
     let bedTypesOK: [String]
+    /// Nozzle band of a filament as the bridge accepts it; nil when not sent.
+    var tempMin: Int? = nil
+    var tempMax: Int? = nil
 
     /// Whether the filament may be printed on the plate.
     func fits(_ bed: PrintBedType) -> Bool { bedTypesOK.isEmpty || bedTypesOK.contains(bed.rawValue) }
@@ -35,11 +38,12 @@ nonisolated struct SlicerPreset: Decodable, Sendable, Equatable, Identifiable {
         case externalOnly = "external_only"
         case isDefault = "default"
         case bedTypesOK = "bed_types_ok"
+        case tempMin = "temp_min", tempMax = "temp_max"
     }
 
     init(id: String, kind: Kind?, name: String, nozzle: Double? = nil, layerHeight: Double? = nil, quality: String? = nil,
          filamentType: String? = nil, filamentID: String? = nil, externalOnly: Bool = false, isDefault: Bool = false,
-         bedTypesOK: [String] = []) {
+         bedTypesOK: [String] = [], tempMin: Int? = nil, tempMax: Int? = nil) {
         self.id = id
         self.kind = kind
         self.name = name
@@ -51,6 +55,8 @@ nonisolated struct SlicerPreset: Decodable, Sendable, Equatable, Identifiable {
         self.externalOnly = externalOnly
         self.isDefault = isDefault
         self.bedTypesOK = bedTypesOK
+        self.tempMin = tempMin
+        self.tempMax = tempMax
     }
 
     init(from decoder: any Decoder) throws {
@@ -66,6 +72,8 @@ nonisolated struct SlicerPreset: Decodable, Sendable, Equatable, Identifiable {
         externalOnly = try c.decodeIfPresent(Bool.self, forKey: .externalOnly) ?? false
         isDefault = try c.decodeIfPresent(Bool.self, forKey: .isDefault) ?? false
         bedTypesOK = (try? c.decodeIfPresent([String].self, forKey: .bedTypesOK)) ?? []
+        tempMin = Self.number(c, .tempMin).map { Int($0.rounded()) }
+        tempMax = Self.number(c, .tempMax).map { Int($0.rounded()) }
     }
 }
 

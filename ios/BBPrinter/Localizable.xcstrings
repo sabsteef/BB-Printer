@@ -7319,6 +7319,16 @@
         }
       }
     },
+    "Standard for %@": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standaard voor %@"
+          }
+        }
+      }
+    },
     "Start": {
       "localizations": {
         "nl": {

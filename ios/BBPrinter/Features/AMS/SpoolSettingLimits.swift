@@ -65,6 +65,44 @@ nonisolated enum SpoolSettingLimits {
         return spool.trayInfoIdx
     }
 
+    /// A filament profile a spool can be set to: the slicer's filament presets of one material, one per filament id.
+    struct Profile: Equatable, Sendable, Identifiable {
+        let filamentID: String
+        let name: String
+        let range: ClosedRange<Int>?
+        var id: String { filamentID }
+    }
+
+    /// Profiles of a material from the slicer presets, generic ones first, then by name.
+    static func profiles(material: String, presets: [SlicerPreset]) -> [Profile] {
+        var seen = Set<String>()
+        let rows: [Profile] = presets.compactMap { p in
+            guard p.kind == .filament, p.filamentType?.uppercased() == material, let id = p.filamentID, seen.insert(id).inserted else { return nil }
+            let range = p.tempMin.flatMap { lo in p.tempMax.flatMap { hi in lo < hi ? lo...hi : nil } }
+            return Profile(filamentID: id, name: displayName(p.name), range: range)
+        }
+        return rows.sorted { ($0.name.hasPrefix("Generic") ? 0 : 1, $0.name) < ($1.name.hasPrefix("Generic") ? 0 : 1, $1.name) }
+    }
+
+    /// Filament id -> profile name for every filament preset ("Bambu PETG HF").
+    static func catalog(_ presets: [SlicerPreset]) -> [String: String] {
+        var out: [String: String] = [:]
+        for p in presets where p.kind == .filament {
+            if let id = p.filamentID, out[id] == nil { out[id] = displayName(p.name) }
+        }
+        return out
+    }
+
+    /// "Bambu PETG HF @BBL H2D 0.4 nozzle" -> "Bambu PETG HF".
+    static func displayName(_ preset: String) -> String {
+        preset.components(separatedBy: " @").first ?? preset
+    }
+
+    /// Nozzle range after picking a profile: its own band, kept inside what the bridge accepts for the material.
+    static func range(for profile: Profile, material: String) -> ClosedRange<Int>? {
+        profile.range.map { clamped($0, material: material) }
+    }
+
     /// "RRGGBBAA" from colour components 0...1 (clamped).
     static func hex(red: Double, green: Double, blue: Double, alpha: Double) -> String {
         [red, green, blue, alpha].map { String(UInt8((min(max($0, 0), 1) * 255).rounded()), radix: 16, uppercase: true).leftPadded() }.joined()

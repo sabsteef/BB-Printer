@@ -19,6 +19,18 @@ final class AMSControlModel {
 
     func clearOutcome() { outcome = nil }
 
+    /// The slicer's filament presets, for naming spools and choosing a profile in the spool setting. Empty when the
+    /// slicer is off or unreachable: the sheet then offers the generic setting only, so a failure is not shown.
+    private(set) var filaments: [SlicerPreset] = []
+
+    func loadFilaments() async {
+        do {
+            filaments = try await session.call { try await $0.slicerPresets() }.filaments
+        } catch {
+            filaments = []
+        }
+    }
+
     /// `extruder` is always passed by the caller (derived from the selected spool); the bridge verifies it.
     func load(amsID: Int, slotID: Int, extruder: Int?) async {
         let action = AMSAction.Load(amsID: amsID, slotID: slotID, extruder: extruder)

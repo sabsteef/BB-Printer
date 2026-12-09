@@ -315,7 +315,7 @@ func TestPresetsView(t *testing.T) {
 			t.Errorf("%s passed the allow-list", gone)
 		}
 	}
-	if !ids["p08"].Default || !ids["p08q"].Default || !ids["f-tpu"].ExternalOnly || ids["f-pla"].FilamentID != "GFA00" || ids["f-petg"].BedTypesOK[0] != "eng_plate" {
+	if !ids["p08"].Default || !ids["p08q"].Default || !ids["f-tpu"].ExternalOnly || ids["f-pla"].FilamentID != "GFA00" || ids["f-pla"].TempMin != 190 || ids["f-pla"].TempMax != 240 || ids["f-petg"].BedTypesOK[0] != "eng_plate" {
 		t.Errorf("view fields: %+v", ids)
 	}
 	if len(v.BedTypes) != 5 || v.BedTypes[4] != "supertack_plate" {

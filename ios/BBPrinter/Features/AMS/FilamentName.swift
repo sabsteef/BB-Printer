@@ -19,10 +19,23 @@ nonisolated enum FilamentName {
     /// Full name: the spool's own line ("PETG Matte"), else the profile of its filament id from the slicer's
     /// `catalog` or the generic table ("Generic PETG HF"), else the material. nil for an empty slot.
     static func full(_ spool: AMSStatus.Spool, catalog: [String: String] = [:]) -> String? {
-        guard let material = spool.material else { return nil }
-        if let line = spool.subBrand { return line }
-        if let id = spool.trayInfoIdx, let name = catalog[id] ?? generic[id] { return name }
+        name(material: spool.material, subBrand: spool.subBrand, trayInfoIdx: spool.trayInfoIdx, catalog: catalog)
+    }
+
+    static func name(material: String?, subBrand: String?, trayInfoIdx: String?, catalog: [String: String] = [:]) -> String? {
+        guard let material else { return nil }
+        if let subBrand, !subBrand.isEmpty { return subBrand }
+        if let id = trayInfoIdx, let name = catalog[id] ?? generic[id] { return name }
         return material
+    }
+
+    /// Spoken-style colour name of a spool colour ("white", "transparent"); nil when unknown.
+    static func colourName(hex: String?) -> String? {
+        switch AMSVisual.fill(for: AMSStatus.Spool(id: 0, material: "", subBrand: nil, colorHex: hex, remainPercent: nil)) {
+        case .solid(let rgb): AMSVisual.colorName(rgb)
+        case .transparent: String(localized: "transparent")
+        default: nil
+        }
     }
 
     /// Short label for the slot drawing: the spool's own line when it has one, else the material.

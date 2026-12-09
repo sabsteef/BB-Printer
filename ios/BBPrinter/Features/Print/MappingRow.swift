@@ -54,7 +54,7 @@ struct MappingRow: View {
                     swatch(Color(rgbaHex: tray.colorHex) ?? .clear)
                     VStack(alignment: .trailing, spacing: Spacing.xxs) {
                         Text(tray.label).font(Typography.cardTitle)
-                        (tray.material.map { Text(verbatim: $0) } ?? Text("Empty")).font(Typography.meta).foregroundStyle(.secondary)
+                        (tray.filamentName().map { Text(verbatim: $0) } ?? Text("Empty")).font(Typography.meta).foregroundStyle(.secondary)
                     }
                 } else {
                     (row.tray.map { Text(verbatim: PrintRules.fallbackLabel($0)) } ?? Text("Choose spool")).font(Typography.cardTitle)
@@ -68,9 +68,9 @@ struct MappingRow: View {
     }
 
     private func title(_ tray: PrintTray, block: TrayBlock?) -> String {
-        let material = tray.material ?? String(localized: "empty")
+        let material = tray.filamentName() ?? String(localized: "empty")
         let other = block == nil && PrintRules.materialMismatch(filament: row.filament.type, tray: tray.material)
-        return [tray.label, material, block?.text, other ? String(localized: "Different material") : nil].compactMap { $0 }.joined(separator: " · ")
+        return [tray.label, material, tray.colourName, block?.text, other ? String(localized: "Different material") : nil].compactMap { $0 }.joined(separator: " · ")
     }
 
     private func swatch(_ color: Color) -> some View {

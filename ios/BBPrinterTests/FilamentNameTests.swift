@@ -40,3 +40,17 @@ struct FilamentNameTests {
         }
     }
 }
+
+struct PrintTrayNameTests {
+    @Test func trayNamesItsExactFilamentAndColour() {
+        let matte = PrintTray(key: TrayKey(amsID: 0, slotID: 0), label: "A1", material: "PETG", subBrand: "PETG Matte", colorHex: "FFFFFFFF")
+        #expect(matte.filamentName() == "PETG Matte")
+        #expect(matte.colourName != nil)
+        let chipless = PrintTray(key: TrayKey(amsID: 0, slotID: 1), label: "A2", material: "PETG", subBrand: "", colorHex: nil, trayInfoIdx: "GFG02")
+        #expect(chipless.filamentName() == "PETG")
+        #expect(chipless.filamentName(catalog: ["GFG02": "Bambu PETG HF"]) == "Bambu PETG HF")
+        #expect(chipless.colourName == nil)
+        let empty = PrintTray(key: TrayKey(amsID: 0, slotID: 2), label: "A3", material: nil, subBrand: nil, colorHex: nil)
+        #expect(empty.filamentName() == nil && empty.colourName == nil)
+    }
+}

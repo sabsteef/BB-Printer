@@ -21,6 +21,12 @@ nonisolated struct PrintTray: Equatable, Identifiable, Sendable {
 
     var id: TrayKey { key }
     var isEmpty: Bool { material == nil }
+    /// Which filament exactly ("PETG Matte", "Generic PETG HF"); nil for an empty position.
+    func filamentName(catalog: [String: String] = [:]) -> String? {
+        FilamentName.name(material: material, subBrand: subBrand, trayInfoIdx: trayInfoIdx, catalog: catalog)
+    }
+    /// "white"; nil when empty or unknown.
+    var colourName: String? { isEmpty ? nil : FilamentName.colourName(hex: colorHex) }
     var isExternal: Bool { key.amsID == 254 || key.amsID == 255 }
     var isHT: Bool { (128...135).contains(key.amsID) }
     /// 0 right, 1 left.

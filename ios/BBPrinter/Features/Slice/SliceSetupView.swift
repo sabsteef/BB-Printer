@@ -181,7 +181,7 @@ struct SliceColourRow: View {
                     swatch(Color(rgbaHex: tray.colorHex) ?? .clear)
                     VStack(alignment: .trailing, spacing: Spacing.xxs) {
                         Text(verbatim: tray.label).font(Typography.cardTitle)
-                        Text(verbatim: [tray.material, SliceRules.sideName(tray).map { String(localized: "\($0) nozzle") }]
+                        Text(verbatim: [tray.filamentName(catalog: catalog), SliceRules.sideName(tray).map { String(localized: "\($0) nozzle") }]
                             .compactMap { $0 }.joined(separator: " · "))
                             .font(Typography.meta).foregroundStyle(.secondary)
                     }
@@ -220,9 +220,13 @@ struct SliceColourRow: View {
         .disabled(options.isEmpty)
     }
 
+    /// Filament id -> profile name from the slicer presets, to name spools without a chip.
+    private var catalog: [String: String] { SpoolSettingLimits.catalog(model.presets.filaments) }
+
     private func optionTitle(_ tray: PrintTray, block: TrayBlock?) -> String {
         var parts = [tray.label]
-        if let material = tray.material { parts.append(material) }
+        if let name = tray.filamentName(catalog: catalog) { parts.append(name) }
+        if let colour = tray.colourName { parts.append(colour) }
         if let side = SliceRules.sideName(tray) { parts.append(String(localized: "\(side) nozzle")) }
         if let block { parts.append(block.text) }
         return parts.joined(separator: " · ")

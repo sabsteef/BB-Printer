@@ -3076,6 +3076,16 @@
         }
       }
     },
+    "Flow calibration %@ is for another filament": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flowkalibratie %@ hoort bij een ander filament"
+          }
+        }
+      }
+    },
     "Flow calibration %lld": {
       "localizations": {
         "nl": {

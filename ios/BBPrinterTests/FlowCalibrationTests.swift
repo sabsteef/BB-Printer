@@ -41,11 +41,14 @@ struct FlowCalibrationTests {
         #expect(SpoolCalibration.found(right).text.hasSuffix("K 0.024"))
     }
 
-    /// The same index belongs to another filament: not this spool's calibration.
-    @Test func sameIndexOtherFilamentIsUnknown() throws {
+    /// The index belongs to another filament (seen live): say so instead of naming it as this spool's calibration.
+    @Test func sameIndexOtherFilamentIsFlagged() throws {
         let s = try status()
         let spool = try #require(s.ams.units.first?.slots.last)
-        #expect(SpoolCalibration.of(spool, extruder: 0, nozzleDiameter: 0.4, table: s.calibrations) == .unknown(index: 13))
+        let result = SpoolCalibration.of(spool, extruder: 0, nozzleDiameter: 0.4, table: s.calibrations)
+        guard case .otherFilament(let cal) = result else { Issue.record("\(String(describing: result))"); return }
+        #expect(cal.filamentID == "GFG03")
+        #expect(result?.text.contains("another filament") == true)
     }
 
     @Test func noCalibrationChosen() throws {

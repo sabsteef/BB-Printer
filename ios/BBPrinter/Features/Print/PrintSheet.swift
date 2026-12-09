@@ -116,13 +116,19 @@ struct PrintSheet: View {
 
     // MARK: - Sections
 
+    /// The plate was chosen on the file screen before this sheet; here it is only named, not chosen again.
     private var plateSection: some View {
-        Section(model.meta.plates.count > 1 ? LocalizedStringKey("Plate to print") : LocalizedStringKey("Plate")) {
-            ScrollView(.horizontal, showsIndicators: false) {
+        Section("Plate") {
+            if let plate = model.meta.plates.first(where: { $0.index == model.selectedPlate }) {
                 HStack(spacing: Spacing.m) {
-                    ForEach(model.meta.plates) { plateCard($0) }
+                    thumbnail(plate).frame(width: thumbSize / 2, height: thumbSize / 2)
+                    VStack(alignment: .leading, spacing: Spacing.xxs) {
+                        Text("Plate \(plate.index)").font(Typography.cardTitle)
+                        Text(verbatim: "\(FilesFormat.duration(seconds: plate.predictionSeconds)) · \(FilesFormat.weight(grams: plate.weightGrams))")
+                            .font(Typography.meta).foregroundStyle(.secondary)
+                    }
                 }
-                .padding(.vertical, Spacing.xs)
+                .accessibilityElement(children: .combine)
             }
         }
     }
@@ -153,33 +159,6 @@ struct PrintSheet: View {
         } footer: {
             Text(model.slicedBedType.map { String(localized: "Sliced for: \($0.name).") } ?? String(localized: "The file does not say which plate it was sliced for."))
         }
-    }
-
-    private func plateCard(_ plate: PlateMeta) -> some View {
-        let isSelected = plate.index == model.selectedPlate
-        return Button { Task { await model.selectPlate(plate.index) } } label: {
-            VStack(alignment: .leading, spacing: Spacing.xs) {
-                thumbnail(plate).frame(width: thumbSize, height: thumbSize)
-                Text("Plate \(plate.index)").font(Typography.cardTitle)
-                if plate.sliced {
-                    Label(FilesFormat.duration(seconds: plate.predictionSeconds), systemImage: "clock").font(Typography.meta)
-                    Label(FilesFormat.weight(grams: plate.weightGrams), systemImage: "scalemass").font(Typography.meta)
-                } else {
-                    Text("Not sliced").font(Typography.meta).foregroundStyle(.secondary)
-                }
-            }
-            .padding(Spacing.s)
-            .frame(minWidth: thumbSize + 2 * Spacing.s, alignment: .leading)
-            .cardBackground(radius: Radius.tile)
-            .overlay { RoundedRectangle(cornerRadius: Radius.tile).strokeBorder(isSelected ? Color.accentColor : .clear, lineWidth: 2) }
-        }
-        .buttonStyle(.plain)
-        .disabled(!plate.sliced)
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
-        .accessibilityLabel(plate.sliced
-            ? String(localized: "Plate \(plate.index), \(FilesFormat.duration(seconds: plate.predictionSeconds)), \(FilesFormat.weight(grams: plate.weightGrams))")
-            : String(localized: "Plate \(plate.index), not sliced"))
     }
 
     @ViewBuilder private func thumbnail(_ plate: PlateMeta) -> some View {

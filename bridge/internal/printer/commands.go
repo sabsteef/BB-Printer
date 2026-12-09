@@ -52,7 +52,7 @@ type Spec struct {
 }
 
 // registry is the fixed set of actions; each feature contributes its own map.
-var registry = mustMergeSpecs(coreSpecs, amsSpecs, hmsSpecs, printSpecs, controlSpecs, optionSpecs, skipSpecs, deviceSettingSpecs, safetySpecs)
+var registry = mustMergeSpecs(coreSpecs, amsSpecs, hmsSpecs, printSpecs, controlSpecs, optionSpecs, skipSpecs, deviceSettingSpecs, safetySpecs, caliSpecs)
 
 // registryMu lets tests swap the registry safely while other goroutines still call Lookup.
 var registryMu sync.RWMutex

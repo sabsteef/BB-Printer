@@ -33,10 +33,15 @@ func testManifest() sliceproto.Manifest {
 		{ID: "p08q", Kind: "process", Name: "0.24mm Balanced Quality @BBL H2D 0.8 nozzle", Nozzle: "0.8", Engines: both, Default: true},
 		{ID: "p04", Kind: "process", Name: "0.20mm Standard @BBL H2D", Nozzle: "0.4", Engines: both},
 		{ID: "p-draft", Kind: "process", Name: "0.60mm Draft @BBL H2D 0.8 nozzle", Nozzle: "0.8", Engines: both},
-		{ID: "f-pla", Kind: "filament", Name: "Bambu PLA Basic @BBL H2D 0.8 nozzle", Nozzle: "0.8", Engines: both, FilamentType: "PLA", FilamentID: "EVIL", TempMin: 1, TempMax: 900, BedTypesOK: []string{"cool_plate"}},
-		{ID: "f-petg", Kind: "filament", Name: "Bambu PETG Basic @BBL H2D 0.8 nozzle", Nozzle: "0.8", Engines: []string{"orca"}, FilamentType: "PETG", FilamentID: "GFG00", TempMin: 220, TempMax: 270, BedTypesOK: []string{"textured_plate"}},
-		{ID: "f-tpu", Kind: "filament", Name: "Bambu TPU 95A HF @BBL H2D 0.8 nozzle", Nozzle: "0.8", Engines: both, FilamentType: "TPU", FilamentID: "GFU00"},
-		{ID: "f-pla04", Kind: "filament", Name: "Bambu PLA Basic @BBL H2D", Nozzle: "0.4", Engines: both, FilamentID: "GFA00"},
+		{ID: "f-pla", Kind: "filament", Name: "Bambu PLA Basic @BBL H2D 0.8 nozzle", Nozzle: "0.8", Engines: both, FilamentType: "PLA", FilamentID: "GFA00", TempMin: 190, TempMax: 240, BedTypesOK: allBeds},
+		// Tampered manifest rows: an id that is no filament id, a band beyond the type's cap, an unknown type.
+		{ID: "f-evil", Kind: "filament", Name: "Bambu PLA Basic @BBL H2D 0.8 nozzle", Nozzle: "0.8", Engines: both, FilamentType: "PLA", FilamentID: "EVIL", TempMin: 1, TempMax: 900, BedTypesOK: allBeds},
+		{ID: "f-hot", Kind: "filament", Name: "Bambu PLA Matte @BBL H2D 0.8 nozzle", Nozzle: "0.8", Engines: both, FilamentType: "PLA", FilamentID: "GFA01", TempMin: 190, TempMax: 300, BedTypesOK: allBeds},
+		{ID: "f-odd", Kind: "filament", Name: "Bambu PPS-CF @BBL H2D", Nozzle: "0.8", Engines: both, FilamentType: "PPS-CF", FilamentID: "GFT02", TempMin: 280, TempMax: 300, BedTypesOK: allBeds},
+		{ID: "f-petg", Kind: "filament", Name: "Bambu PETG Basic @BBL H2D 0.8 nozzle", Nozzle: "0.8", Engines: []string{"orca"}, FilamentType: "PETG", FilamentID: "GFG00", TempMin: 220, TempMax: 270, BedTypesOK: petgBeds},
+		{ID: "f-tpu", Kind: "filament", Name: "Bambu TPU 95A HF @BBL H2D 0.8 nozzle", Nozzle: "0.8", Engines: both, FilamentType: "TPU", FilamentID: "GFU00", TempMin: 200, TempMax: 250, BedTypesOK: allBeds},
+		{ID: "f-pla04", Kind: "filament", Name: "Bambu PLA Basic @BBL H2D", Nozzle: "0.4", Engines: both, FilamentType: "PLA", FilamentID: "GFA00", TempMin: 190, TempMax: 240, BedTypesOK: allBeds},
+		{ID: "f-pacf", Kind: "filament", Name: "Bambu PA-CF @BBL H2D", Nozzle: "0.8", Engines: both, FilamentType: "PA-CF", FilamentID: "GFN03", TempMin: 260, TempMax: 300, BedTypesOK: warmBeds},
 		{ID: "f-pa", Kind: "filament", Name: "Bambu PA6-CF @BBL H2D 0.8 nozzle", Nozzle: "0.8", Engines: both},
 	}}
 }
@@ -464,4 +469,11 @@ func readZipEntries(t *testing.T, b []byte) map[string]string {
 var (
 	_ = threemf.DefaultLimits
 	_ = makerworld.ErrBusy
+)
+
+// Plates of the system presets per filament group (manifest bed_types_ok).
+var (
+	allBeds  = []string{"cool_plate", "eng_plate", "hot_plate", "textured_plate", "supertack_plate"}
+	petgBeds = []string{"eng_plate", "hot_plate", "textured_plate", "supertack_plate"}
+	warmBeds = []string{"eng_plate", "hot_plate", "textured_plate"}
 )

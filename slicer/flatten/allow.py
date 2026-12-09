@@ -21,19 +21,12 @@ PROCESSES = [
     {"name": "0.40mm Standard @BBL H2D 0.8 nozzle", "nozzle": "0.8", "default": True},
 ]
 
-FILAMENTS = [
-    {"slug": "pla-basic", "base": "Bambu PLA Basic"},
-    {"slug": "pla-matte", "base": "Bambu PLA Matte"},
-    {"slug": "petg-basic", "base": "Bambu PETG Basic"},
-    {"slug": "petg-hf", "base": "Bambu PETG HF"},
-    {"slug": "petg-matte", "base": "Bambu PETG Matte"},
-    {"slug": "abs", "base": "Bambu ABS"},
-    {"slug": "asa", "base": "Bambu ASA"},
-    {"slug": "tpu-95a-hf", "base": "Bambu TPU 95A HF", "external_only": True},
-    {"slug": "support-for-pla", "base": "Bambu Support For PLA"},
-    # Generic presets: what a spool without a chip reports (tray_info_idx GFL99, GFG99, GFG96). One H2D preset
-    # covers every nozzle size; flatten.py uses it for 0.8 only when it lists the 0.8 machine.
-    {"slug": "pla-generic", "base": "Generic PLA"},
-    {"slug": "petg-generic", "base": "Generic PETG"},
-    {"slug": "petg-hf-generic", "base": "Generic PETG HF"},
-]
+# Filaments are chosen automatically: every instantiable system preset whose name starts with one of these
+# prefixes and whose compatible_printers lists the H2D machine of that nozzle. A spool reports its filament id
+# (tray_info_idx); a preset per id lets a slice use exactly that filament. The bridge re-checks each one against
+# its own per-material temperature caps (internal/slicejob/allow.go).
+FILAMENT_PREFIXES = ("Bambu ", "Generic ")
+# Highest nozzle temperature a filament preset may need; hotter ones (PPS, PPA) are left out.
+FILAMENT_TEMP_CEILING = 300
+# Must exist for every nozzle, else the build fails.
+REQUIRED_FILAMENT = "Bambu PLA Basic"

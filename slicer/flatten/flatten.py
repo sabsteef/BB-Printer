@@ -11,8 +11,8 @@ OUT_DIR             writes bs/<id>.json (flattened), orca/system/{BBL.json,BBL/}
 The CLI of Bambu Studio only takes flat files (no inherits). Rules learned in the spike
 (notes/2026-11-30-slicer-spike.md Q2): merge the inherits chain, from=user, machine
 keeps inherits=<own name> (else -17), *_settings_id set, filament id is a 1-item list.
-Only presets in allow.py are emitted. Missing machine/process = build failure, a missing
-filament is skipped with a warning (PLA Basic must exist per nozzle).
+Machines and processes come from allow.py (missing = build failure). Filaments are every
+Bambu/Generic system preset made for the H2D nozzle (allow.py rules; PLA Basic must exist).
 """
 import json
 import os
@@ -20,7 +20,7 @@ import re
 import shutil
 import sys
 
-from allow import FILAMENTS, MACHINES, PROCESSES
+from allow import FILAMENT_PREFIXES, FILAMENT_TEMP_CEILING, MACHINES, PROCESSES, REQUIRED_FILAMENT
 
 FILES = {}  # (dir, preset name) -> file path relative to dir
 SETTINGS_ID = {"machine": "printer_settings_id", "process": "print_settings_id", "filament": "filament_settings_id"}
@@ -84,6 +84,42 @@ def deg(v):
 
 def nozzle_tag(nozzle):
     return nozzle.replace(".", "")
+
+
+# Plate type -> the filament preset key holding its bed temperature; 0 there means "not on this plate".
+PLATE_TEMP_KEYS = {
+    "cool_plate": "cool_plate_temp", "eng_plate": "eng_plate_temp", "hot_plate": "hot_plate_temp",
+    "textured_plate": "textured_plate_temp", "supertack_plate": "supertack_plate_temp",
+}
+
+
+def beds(flat):
+    return [bed for bed, key in PLATE_TEMP_KEYS.items() if (num(flat.get(key)) or 0) > 0]
+
+
+def slug(base):
+    """Stable id part: "Bambu PLA Basic" -> "pla-basic" (the ids before the automatic list), "Bambu PLA Silk+" ->
+    "pla-silk-plus", "Generic PETG HF" -> "generic-petg-hf"."""
+    name = base[len("Bambu "):] if base.startswith("Bambu ") else base
+    return re.sub(r"[^a-z0-9]+", "-", name.lower().replace("+", " plus")).strip("-")
+
+
+def filament_presets(index, machine, nozzle):
+    """Base name -> preset name for every instantiable Bambu/Generic filament made for the machine. A name with
+    this nozzle size wins over a shared "... @BBL H2D" one."""
+    picked = {}
+    for name, d in index.items():
+        if d.get("instantiation") != "true" or not name.startswith(FILAMENT_PREFIXES) or " @BBL H2D" not in name:
+            continue
+        if " @BBL H2DP" in name or not fits(index, name, machine):
+            continue
+        sized = re.search(r" (\d\.\d) nozzle$", name)
+        if sized and sized.group(1) != nozzle:
+            continue
+        base = name.split(" @", 1)[0]
+        if base not in picked or (sized and not re.search(r" \d\.\d nozzle$", picked[base])):
+            picked[base] = name
+    return picked
 
 
 def fits(index, name, machine):
@@ -162,32 +198,33 @@ def main(bs_root, orca_root, out):
             row["default"] = True
 
     for nozzle in sorted({m["nozzle"] for m in MACHINES}):
-        # 0.8 presets carry the nozzle in the name; 0.4 ones either have none or " 0.4 nozzle"
-        suffixes = [" @BBL H2D 0.8 nozzle", " @BBL H2D"] if nozzle == "0.8" else [" @BBL H2D", " @BBL H2D 0.4 nozzle"]
         machine = next(m["name"] for m in MACHINES if m["nozzle"] == nozzle)
         got = []
-        for f in FILAMENTS:
-            row = None
-            for suffix in suffixes:
-                if not fits(idx["filament"], f["base"] + suffix, machine):
-                    continue
-                row = emit(f"f-h2d{nozzle_tag(nozzle)}-{f['slug']}", "filament", f["base"] + suffix, {"nozzle": nozzle})
-                if row:
-                    break
-            if not row:
-                print(f"warning: no H2D {nozzle} preset for {f['base']}, skipped", file=sys.stderr)
+        for base, name in sorted(filament_presets(idx["filament"], machine, nozzle).items()):
+            fl = resolve(idx["filament"], name)
+            temp_min = deg(fl.get("nozzle_temperature_range_low"))
+            temp_max = deg(fl.get("nozzle_temperature_range_high"))
+            ftype = first(fl.get("filament_type"))
+            if not ftype or not temp_min or not temp_max or temp_max > FILAMENT_TEMP_CEILING:
+                print(f"note: {name} left out (type {ftype}, {temp_min}-{temp_max} C)", file=sys.stderr)
                 continue
-            fl = row["_flat"]
-            row["filament_type"] = first(fl.get("filament_type"))
+            entry = f"f-h2d{nozzle_tag(nozzle)}-{slug(base)}"
+            if any(r["id"] == entry for r in presets):
+                raise SystemExit(f"duplicate preset id {entry} ({name})")
+            row = emit(entry, "filament", name, {"nozzle": nozzle})
+            if not row:
+                continue
+            row["filament_type"] = ftype
             row["filament_id"] = fl.get("filament_id")
             # Whole degrees: the manifest contract (sliceproto.Preset) uses ints.
-            row["temp_min"] = deg(fl.get("nozzle_temperature_range_low"))
-            row["temp_max"] = deg(fl.get("nozzle_temperature_range_high"))
-            if f.get("external_only"):
+            row["temp_min"], row["temp_max"] = temp_min, temp_max
+            row["bed_types_ok"] = beds(fl)
+            if ftype.upper().startswith(("TPU", "TPE", "PEBA")):
                 row["external_only"] = True
-            got.append(f["slug"])
-        if "pla-basic" not in got:
-            raise SystemExit(f"PLA Basic missing for nozzle {nozzle}")
+            got.append(base)
+        if REQUIRED_FILAMENT not in got:
+            raise SystemExit(f"{REQUIRED_FILAMENT} missing for nozzle {nozzle}")
+        print(f"{len(got)} filaments for nozzle {nozzle}", file=sys.stderr)
 
     for row in presets:
         row.pop("_flat", None)

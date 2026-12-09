@@ -63,6 +63,15 @@ func (s *Store) ApplyReport(report map[string]any, at time.Time) {
 	})
 }
 
+// SetExtra stores a value under a top-level state key that printer reports never carry (e.g. the calibration table).
+// It does not count as a report: UpdatedAt and Baseline stay as they are.
+func (s *Store) SetExtra(key string, value any) {
+	s.update(func(cur Snapshot) Snapshot {
+		cur.State = Merge(cur.State, map[string]any{key: value})
+		return cur
+	})
+}
+
 // ClearBaseline marks the state stale for control decisions until the next full report; the printer connection calls
 // it on every (re)connect.
 func (s *Store) ClearBaseline() {

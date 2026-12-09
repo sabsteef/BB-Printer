@@ -40,16 +40,20 @@ nonisolated enum FilamentName {
     }
 }
 
-/// The selected spool: which filament exactly, and where that comes from.
+/// The selected spool: which filament exactly, where that comes from, and the flow calibration the printer uses.
 struct SpoolInfoRow: View {
     let name: String
     let spool: AMSStatus.Spool
+    var calibration: SpoolCalibration?
 
     var body: some View {
         if let full = FilamentName.full(spool) {
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text(verbatim: "\(name) · \(full)").font(Typography.cardTitle)
                 Text(FilamentName.details(spool)).font(.footnote).foregroundStyle(.secondary)
+                if let calibration {
+                    Text(calibration.text).font(.footnote).foregroundStyle(.secondary)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .combine)

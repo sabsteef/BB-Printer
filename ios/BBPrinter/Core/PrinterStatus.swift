@@ -79,6 +79,8 @@ nonisolated struct PrinterStatus: Sendable, Equatable {
     let filamentChangeActive: Bool
     /// The plate on the heated bed as the printer detects it; nil when it reports none.
     let plate: BuildPlate?
+    /// The printer's flow calibration table (bridge `pa_cali`); empty until received.
+    let calibrations: [FlowCalibration]
 
     /// The progress to show: loading the file while the printer prepares, the print itself after that.
     var shownPercent: Int {
@@ -121,6 +123,7 @@ nonisolated struct PrinterStatus: Sendable, Equatable {
         filamentChangeActive = print?["ams_status"]?.int.map { ($0 >> 8) & 0xFF == 1 } ?? false
         chamber = Self.chamberTemperature(print, ctc: ctc)
         plate = BuildPlate(code: print?["device"]?["plate"]?["cur_id"]?.string)
+        calibrations = FlowCalibration.table(state)
     }
 
     /// Multi-nozzle printers (H2D) report each extruder under `device.extruder.info` with

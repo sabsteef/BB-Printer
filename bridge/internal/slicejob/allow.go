@@ -1,15 +1,18 @@
 package slicejob
 
 import (
+	"regexp"
 	"sort"
 	"strings"
 
+	"bbprinter/internal/printer"
 	"bbprinter/internal/sliceproto"
 	"bbprinter/internal/threemf"
 )
 
 // The hard allow-list. The image's manifest is intersected with it; the list here wins (spec section 2).
-// Presets are matched on their name without the "@BBL ..." suffix, case-insensitively, and on the nozzle.
+// Machines and processes are matched on their name without the "@BBL ..." suffix, case-insensitively, and on the
+// nozzle. Filaments are checked against rules instead (ruleFor).
 
 var allowedMachines = map[string]string{ // machine name -> nozzle
 	"Bambu Lab H2D 0.4 nozzle": "0.4",
@@ -21,45 +24,76 @@ var allowedProcesses = map[string]map[string]bool{
 	"0.4": set("0.12mm fine", "0.16mm balanced quality", "0.20mm standard", "0.20mm balanced strength", "0.24mm standard"),
 }
 
-// filamentRule is what the bridge itself knows about a filament: nozzle temperature band, tray_info_idx and the
-// plates it may be printed on. None of it is read from the slicer's manifest, which the slicer container could
-// have tampered with. LIVE: ids and bands follow the public Bambu profiles and must be re-checked against
-// reference slicer output.
+// filamentRule is what the bridge accepts of a filament preset: nozzle temperature band, tray_info_idx and the
+// plates it may be printed on.
 type filamentRule struct {
 	id       string
 	min, max int
 	beds     []string
 }
 
-// Plates per filament follow the system presets: a plate temperature of 0 there means "not on this plate".
-var (
-	allBeds  = []string{threemf.BedCool, threemf.BedEng, threemf.BedHighTemp, threemf.BedTextured, threemf.BedSuperTack}
-	petgBeds = []string{threemf.BedEng, threemf.BedHighTemp, threemf.BedTextured, threemf.BedSuperTack}
-	warmBeds = []string{threemf.BedEng, threemf.BedHighTemp, threemf.BedTextured}
+// The filament list comes from the slicer image's manifest (every Bambu and Generic H2D system preset). The
+// manifest could be tampered with, so the bridge bounds it with its own facts: a known filament type, a band inside
+// that type's cap, a Bambu filament id and at least one allowed plate. A preset failing any of them is not offered.
+
+// filamentCaps is the highest nozzle temperature accepted per filament_type: the highest
+// nozzle_temperature_range_high of the Bambu and Generic H2D presets of that type (Bambu Studio profiles, read
+// 2026-12-09), never above maxFilamentTemp. A type not listed is not offered.
+var filamentCaps = map[string]int{
+	"PLA": 250, "PLA-AERO": 260, "PLA-CF": 250,
+	"PETG": 270, "PETG-CF": 270, "PCTG": 270, "PET-CF": 290,
+	"ABS": 280, "ABS-GF": 280, "ASA": 280, "ASA-AERO": 280, "ASA-CF": 280,
+	"PC": 290, "PA": 300, "PA-CF": 300, "PA-GF": 300, "PA6-CF": 300,
+	"TPU": 250, "TPU-AMS": 250,
+	"PVA": 250, "BVOH": 240, "HIPS": 270,
+	"EVA": 220, "PE": 220, "PE-CF": 220, "PP": 250, "PP-CF": 250, "PP-GF": 250, "PHA": 240,
+}
+
+const (
+	minFilamentTemp = 170
+	maxFilamentTemp = 300
 )
 
-var filamentRules = map[string]filamentRule{
-	"bambu pla basic":       {"GFA00", 190, 250, allBeds},
-	"bambu pla matte":       {"GFA01", 190, 250, allBeds},
-	"bambu petg basic":      {"GFG00", 220, 270, petgBeds},
-	"bambu petg hf":         {"GFG02", 220, 270, petgBeds},
-	"bambu petg matte":      {"GFG03", 230, 270, petgBeds},
-	"bambu abs":             {"GFB00", 240, 290, warmBeds},
-	"bambu asa":             {"GFB01", 240, 290, warmBeds},
-	"bambu tpu 95a hf":      {"GFU00", 200, 250, []string{threemf.BedEng, threemf.BedTextured}},
-	"bambu support for pla": {"GFS02", 190, 250, allBeds},
-	// Generic presets, what a spool without a chip reports. Bands from the profiles (2026-12-09).
-	"generic pla":     {"GFL99", 190, 240, allBeds},
-	"generic petg":    {"GFG99", 220, 270, petgBeds},
-	"generic petg hf": {"GFG96", 220, 270, petgBeds},
-}
+// filamentIDRe is a Bambu filament id (tray_info_idx), e.g. GFA00.
+var filamentIDRe = regexp.MustCompile(`^GF[A-Z0-9]{3}$`)
 
 func ruleFor(p sliceproto.Preset) (filamentRule, bool) {
 	if p.Kind != sliceproto.KindFilament {
 		return filamentRule{}, false
 	}
-	r, ok := filamentRules[baseName(p.Name)]
-	return r, ok
+	base := baseName(p.Name)
+	if !strings.HasPrefix(base, "bambu ") && !strings.HasPrefix(base, "generic ") {
+		return filamentRule{}, false
+	}
+	limit, ok := filamentCaps[strings.ToUpper(strings.TrimSpace(p.FilamentType))]
+	if !ok || !filamentIDRe.MatchString(p.FilamentID) {
+		return filamentRule{}, false
+	}
+	if p.TempMin < minFilamentTemp || p.TempMax > min(limit, maxFilamentTemp) || p.TempMin >= p.TempMax {
+		return filamentRule{}, false
+	}
+	var beds []string
+	for _, b := range AllowedBedTypes {
+		if contains(p.BedTypesOK, b) {
+			beds = append(beds, b)
+		}
+	}
+	if len(beds) == 0 {
+		return filamentRule{}, false
+	}
+	return filamentRule{id: p.FilamentID, min: p.TempMin, max: p.TempMax, beds: beds}, true
+}
+
+// trayCap is the nozzle cap of the material the printer reports for a tray; ok is false when the tray or its type is
+// unknown. The printer's report is trusted, the slicer's manifest is not.
+func trayCap(state map[string]any, t Tray) (int, bool) {
+	for _, tr := range printer.Trays(state) {
+		if tr.AMSID == t.AMSID && tr.SlotID == t.SlotID {
+			limit, ok := filamentCaps[printer.MaterialFamily(tr.Type)]
+			return limit, ok
+		}
+	}
+	return 0, false
 }
 
 // TempBand is the nozzle temperature band of a filament preset; {0,0} when unknown.
@@ -79,9 +113,6 @@ func BedOK(p sliceproto.Preset, bed string) bool {
 	r, ok := ruleFor(p)
 	return ok && contains(r.beds, bed)
 }
-
-// externalOnlyFilaments cannot go through the AMS.
-var externalOnlyFilaments = set("bambu tpu 95a hf")
 
 // Defaults per nozzle.
 var defaultProcess = map[string]string{"0.8": "0.40mm standard", "0.4": "0.20mm standard"}
@@ -126,7 +157,7 @@ func Allowed(p sliceproto.Preset) bool {
 
 // ExternalOnly reports whether a filament preset must be fed from an external spool.
 func ExternalOnly(p sliceproto.Preset) bool {
-	return p.Kind == sliceproto.KindFilament && (p.ExternalOnly || externalOnlyFilaments[baseName(p.Name)])
+	return p.Kind == sliceproto.KindFilament && (p.ExternalOnly || printer.IsFlexible(p.FilamentType))
 }
 
 // IsExternalTray reports whether an ams_id names an external spool.

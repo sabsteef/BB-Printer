@@ -311,12 +311,17 @@ func TestRequiredHeaderKeys(t *testing.T) {
 	}
 }
 
+// filament is a manifest filament row.
+func filament(name, typ, id string, lo, hi int, beds ...string) sliceproto.Preset {
+	return sliceproto.Preset{Kind: "filament", Name: name, Nozzle: "0.8", FilamentType: typ, FilamentID: id, TempMin: lo, TempMax: hi, BedTypesOK: beds}
+}
+
 func TestAllowRules(t *testing.T) {
-	pla := sliceproto.Preset{Kind: "filament", Name: "Bambu PLA Basic @BBL H2D 0.8 nozzle", Nozzle: "0.8", FilamentID: "X", TempMin: 1, TempMax: 2}
-	if TempBand(pla) != [2]int{190, 250} || TrayInfoID(pla) != "GFA00" || !BedOK(pla, "cool_plate") {
+	pla := filament("Bambu PLA Basic @BBL H2D 0.8 nozzle", "PLA", "GFA00", 190, 240, allBeds...)
+	if TempBand(pla) != [2]int{190, 240} || TrayInfoID(pla) != "GFA00" || !BedOK(pla, "cool_plate") || !Allowed(pla) {
 		t.Errorf("pla rules: %v %s", TempBand(pla), TrayInfoID(pla))
 	}
-	petg := sliceproto.Preset{Kind: "filament", Name: "Bambu PETG HF @BBL H2D", Nozzle: "0.4"}
+	petg := filament("Bambu PETG HF @BBL H2D", "PETG", "GFG02", 230, 270, petgBeds...)
 	if BedOK(petg, "cool_plate") || !BedOK(petg, "textured_plate") {
 		t.Error("petg bed rules")
 	}
@@ -325,22 +330,39 @@ func TestAllowRules(t *testing.T) {
 	}
 }
 
-// A spool reports its filament id (tray_info_idx); each id a loaded spool can report must have an allowed preset
-// so the slice uses that exact filament.
-func TestAllowRulesCoverSpoolFilaments(t *testing.T) {
-	for name, id := range map[string]string{
-		"Bambu PETG Matte @BBL H2D 0.4 nozzle": "GFG03",
-		"Generic PETG HF @BBL H2D":             "GFG96",
-		"Generic PETG @BBL H2D":                "GFG99",
-		"Generic PLA @BBL H2D":                 "GFL99",
+// The manifest lists the filaments, but the bridge bounds every row with its own facts.
+func TestAllowRulesRefuseTamperedFilaments(t *testing.T) {
+	for name, p := range map[string]sliceproto.Preset{
+		"band over the type cap": filament("Bambu PLA Basic @BBL H2D", "PLA", "GFA00", 190, 300, allBeds...),
+		"band over 300":          filament("Generic PA @BBL H2D", "PA", "GFN99", 260, 320, allBeds...),
+		"too cold":               filament("Generic PLA @BBL H2D", "PLA", "GFL99", 100, 240, allBeds...),
+		"empty band":             filament("Generic PLA @BBL H2D", "PLA", "GFL99", 240, 240, allBeds...),
+		"unknown type":           filament("Generic PPS @BBL H2D", "PPS", "GFT97", 280, 300, allBeds...),
+		"no type":                filament("Generic PLA @BBL H2D", "", "GFL99", 190, 240, allBeds...),
+		"bad filament id":        filament("Generic PLA @BBL H2D", "PLA", "EVIL", 190, 240, allBeds...),
+		"other vendor":           filament("Polymaker PLA @BBL H2D", "PLA", "GFL99", 190, 240, allBeds...),
+		"no allowed plate":       filament("Generic PLA @BBL H2D", "PLA", "GFL99", 190, 240, "moon_plate"),
 	} {
-		p := sliceproto.Preset{Kind: "filament", Name: name, Nozzle: "0.8"}
-		if !Allowed(p) || TrayInfoID(p) != id {
-			t.Errorf("%s: allowed %v, id %q, want %q", name, Allowed(p), TrayInfoID(p), id)
+		if Allowed(p) || TrayInfoID(p) != "" {
+			t.Errorf("%s: allowed", name)
 		}
 	}
-	if BedOK(sliceproto.Preset{Kind: "filament", Name: "Generic PETG HF @BBL H2D"}, "cool_plate") {
-		t.Error("generic PETG HF must not be allowed on the cool plate")
+}
+
+// Spools report their filament id; the generic presets of spools without a chip are offered like Bambu ones.
+func TestAllowRulesCoverSpoolFilaments(t *testing.T) {
+	for _, p := range []sliceproto.Preset{
+		filament("Bambu PETG Matte @BBL H2D 0.8 nozzle", "PETG", "GFG03", 230, 270, petgBeds...),
+		filament("Generic PETG HF @BBL H2D", "PETG", "GFG96", 220, 270, petgBeds...),
+		filament("Generic PLA @BBL H2D", "PLA", "GFL99", 190, 240, allBeds...),
+	} {
+		if !Allowed(p) || TrayInfoID(p) != p.FilamentID {
+			t.Errorf("%s: allowed %v, id %q", p.Name, Allowed(p), TrayInfoID(p))
+		}
+	}
+	tpu := filament("Generic TPU for AMS @BBL H2D", "TPU-AMS", "GFU98", 200, 250, allBeds...)
+	if !Allowed(tpu) || !ExternalOnly(tpu) {
+		t.Error("TPU must be allowed and external only")
 	}
 }
 
@@ -452,5 +474,38 @@ func TestHeaderIgnoresUnusedFilaments(t *testing.T) {
 	e.Used = nil
 	if checkHeader(h, e) == nil {
 		t.Error("all-used must still check every slot")
+	}
+}
+
+// trayState is a printer report with one AMS tray of the given type in AMS 0 slot 1.
+func trayState(trayType string) map[string]any {
+	return map[string]any{"print": map[string]any{"ams": map[string]any{"ams": []any{
+		map[string]any{"id": "0", "tray": []any{map[string]any{"id": "1", "tray_type": trayType}}},
+	}}}}
+}
+
+func TestTrayCapFollowsThePrinterReport(t *testing.T) {
+	if c, ok := trayCap(trayState("PLA"), Tray{AMSID: 0, SlotID: 1}); !ok || c != 250 {
+		t.Errorf("PLA tray: %d %v", c, ok)
+	}
+	if c, ok := trayCap(trayState("PETG"), Tray{AMSID: 0, SlotID: 1}); !ok || c != 270 {
+		t.Errorf("PETG tray: %d %v", c, ok)
+	}
+	if _, ok := trayCap(trayState("PLA"), Tray{AMSID: 0, SlotID: 2}); ok {
+		t.Error("unknown tray must have no cap")
+	}
+	if _, ok := trayCap(nil, Tray{}); ok {
+		t.Error("no state must have no cap")
+	}
+}
+
+// A manifest may claim any type for a preset; the spool the printer reports still bounds the nozzle.
+func TestStartRefusesAPresetHotterThanTheLoadedSpool(t *testing.T) {
+	state := trayState("PLA")
+	r := newRig(t, func(o *Options) { o.PrinterState = func() map[string]any { return state } })
+	req := startReq()
+	req.Filaments[0].PresetID = "f-pacf"
+	if _, err := r.svc.Start(req); err == nil || err.Code != CodeInvalid || !strings.Contains(err.Msg, "hotter") {
+		t.Fatalf("PA-CF preset on a PLA spool accepted: %v", err)
 	}
 }

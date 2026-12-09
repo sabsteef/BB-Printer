@@ -509,6 +509,10 @@ func (s *Service) validate(req StartRequest) (plan, *Error) {
 		}
 		return p, fail(CodeInvalid, "choose a filament")
 	}
+	var state map[string]any
+	if s.o.PrinterState != nil {
+		state = s.o.PrinterState()
+	}
 	p.filaments = make([]sliceproto.Preset, n)
 	for _, fc := range req.Filaments {
 		if fc.Index < 1 || fc.Index > n || p.filaments[fc.Index-1].ID != "" {
@@ -527,11 +531,19 @@ func (s *Service) validate(req StartRequest) (plan, *Error) {
 		if !BedOK(f, req.BedType) {
 			return p, fail(CodeInvalid, "%s cannot be printed on this plate", f.Name)
 		}
+		// The preset's type comes from the slicer's manifest; the spool's type from the printer. The nozzle may never
+		// get hotter than the loaded spool's material allows.
+		if limit, ok := trayCap(state, fc.Tray); ok && f.TempMax > limit {
+			if f.TempMin >= limit {
+				return p, fail(CodeInvalid, "%s needs a hotter nozzle than the spool in that tray allows", f.Name)
+			}
+			f.TempMax = limit
+		}
 		p.filaments[fc.Index-1] = f
 	}
 	p.avail, p.req = w.Engines, req
 	if s.o.PrinterState != nil {
-		vt, e := VolumeTypesFromState(s.o.PrinterState())
+		vt, e := VolumeTypesFromState(state)
 		if e != nil {
 			return p, e
 		}

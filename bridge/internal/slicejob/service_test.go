@@ -310,7 +310,7 @@ func TestPresetsView(t *testing.T) {
 	for _, p := range v.Presets {
 		ids[p.ID] = p
 	}
-	for _, gone := range []string{"p-draft", "f-pa", "m08", "mx"} {
+	for _, gone := range []string{"p-draft", "f-pa", "f-evil", "f-hot", "f-odd", "m08", "mx"} {
 		if _, ok := ids[gone]; ok {
 			t.Errorf("%s passed the allow-list", gone)
 		}
@@ -816,8 +816,8 @@ func mustJobDir(t testing.TB, root, id string) string {
 
 // PETG prints on SuperTack (system preset plate temperature 60), ABS does not (0).
 func TestSuperTackPlateRules(t *testing.T) {
-	petg := sliceproto.Preset{Kind: "filament", Name: "Bambu PETG HF @BBL H2D 0.8 nozzle", FilamentID: "GFG02"}
-	abs := sliceproto.Preset{Kind: "filament", Name: "Bambu ABS @BBL H2D 0.8 nozzle", FilamentID: "GFB00"}
+	petg := filament("Bambu PETG HF @BBL H2D 0.8 nozzle", "PETG", "GFG02", 230, 270, petgBeds...)
+	abs := filament("Bambu ABS @BBL H2D 0.8 nozzle", "ABS", "GFB00", 240, 280, warmBeds...)
 	if !BedOK(petg, "supertack_plate") || BedOK(petg, "cool_plate") {
 		t.Errorf("PETG plates wrong")
 	}

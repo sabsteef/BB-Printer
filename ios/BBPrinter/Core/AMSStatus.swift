@@ -38,6 +38,8 @@ nonisolated struct AMSStatus: Equatable, Sendable {
         var hasTag = false
         /// Nozzle range stored for the tray; nil when the report has none.
         var nozzleRange: ClosedRange<Int>? = nil
+        /// Flow calibration index the printer uses for the tray (`cali_idx`); -1 none chosen, nil not reported.
+        var caliIdx: Int? = nil
 
         var isEmpty: Bool { material == nil }
     }
@@ -104,7 +106,8 @@ nonisolated struct AMSStatus: Equatable, Sendable {
                      state: json["state"]?.int,
                      trayInfoIdx: json["tray_info_idx"]?.string.flatMap { $0.isEmpty ? nil : $0 },
                      hasTag: isTag(json["tag_uid"]?.string) || isTag(json["tray_uuid"]?.string),
-                     nozzleRange: range(json["nozzle_temp_min"]?.int, json["nozzle_temp_max"]?.int))
+                     nozzleRange: range(json["nozzle_temp_min"]?.int, json["nozzle_temp_max"]?.int),
+                     caliIdx: json["cali_idx"]?.int)
     }
 
     private static func isTag(_ value: String?) -> Bool {

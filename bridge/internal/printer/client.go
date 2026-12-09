@@ -54,6 +54,10 @@ type Client struct {
 	dryStarts   map[int]time.Time    // last accepted dry start per AMS unit
 	motionAt    map[string]time.Time // last accepted motion request per action
 	plate       *plateState          // last detected build plate, for logging changes
+	caliSig     string               // tray calibrations at the last calibration table request
+	caliAskedAt time.Time
+	// spawn runs work off the MQTT callback (publishing from inside it can deadlock); tests make it synchronous.
+	spawn func(func())
 
 	mqtt      mqtt.Client
 	done      chan struct{}
@@ -64,6 +68,7 @@ func newClient(serial, accessCode string, store *Store, log *slog.Logger, pub pu
 	return &Client{
 		serial: serial, accessCode: accessCode,
 		store: store, log: log, pub: pub, now: time.Now, done: make(chan struct{}),
+		spawn: func(f func()) { go f() },
 	}
 }
 
@@ -266,8 +271,16 @@ func (c *Client) HandleReport(payload []byte) error {
 	}
 	clean, _ := redact(report, c.accessCode).(map[string]any)
 	c.logRejections(clean)
+	if isCaliReply(clean) {
+		if table, ok := caliTable(clean, c.now()); ok {
+			c.store.SetExtra(caliStateKey, table)
+		}
+		return nil
+	}
+	delete(clean, caliStateKey) // only the sanitized reply may fill it
 	c.notePlate(clean)
 	c.store.ApplyReport(clean, c.now())
+	c.noteCalibrations()
 	return nil
 }
 
@@ -299,6 +312,7 @@ func (c *Client) onConnect(m mqtt.Client) {
 		return
 	}
 	c.store.ClearBaseline() // stale for control decisions until the pushall response below arrives
+	c.forgetCalibrations()  // the full report after the pushall asks for the calibration table again
 	c.store.SetConnected(true)
 	c.log.Info("printer connected")
 	c.mu.Lock()

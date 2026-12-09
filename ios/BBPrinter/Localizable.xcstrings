@@ -3076,6 +3076,26 @@
         }
       }
     },
+    "Flow calibration %lld": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flowkalibratie %lld"
+          }
+        }
+      }
+    },
+    "Flow calibration: %@": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flowkalibratie: %@"
+          }
+        }
+      }
+    },
     "Flow Dynamics Calibration": {
       "localizations": {
         "nl": {
@@ -4473,6 +4493,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Geen bestanden"
+          }
+        }
+      }
+    },
+    "No flow calibration chosen, the printer uses the default": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geen flowkalibratie gekozen, de printer gebruikt de standaard"
           }
         }
       }

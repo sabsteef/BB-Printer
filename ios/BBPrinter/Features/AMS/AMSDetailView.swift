@@ -94,7 +94,10 @@ struct AMSDetailView: View {
                             }
                             unitPicker(ams)
                             if let ref = visibleSelection(ams), let spool = AMSSpoolSelection.spool(ref, in: ams) {
-                                SpoolInfoRow(name: AMSSpoolSelection.name(ref, in: ams), spool: spool)
+                                SpoolInfoRow(name: AMSSpoolSelection.name(ref, in: ams), spool: spool,
+                                             calibration: SpoolCalibration.of(spool, extruder: AMSSpoolSelection.extruder(for: ref, in: ams),
+                                                                              nozzleDiameter: dashboard.status?.nozzleDiameter.flatMap(Double.init),
+                                                                              table: dashboard.status?.calibrations ?? []))
                             }
                             actionRow(ams)
                         }

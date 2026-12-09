@@ -309,12 +309,12 @@ func (w *watcher) attempt(ctx context.Context, dir, id string, req sliceproto.Re
 	}
 	input := filepath.Join(dir, req.Input)
 	isSTL := req.Input == sliceproto.FileInSTL
-	if req.BedType != "" || len(req.NozzleVolumeTypes) > 0 {
+	if over := (processOverride{Bed: req.BedType, VolumeTypes: req.NozzleVolumeTypes, Support: req.Support}); over.any() {
 		base := process
 		if e.Name == sliceproto.EngineOrca {
 			base = w.flatProcess(e, req.Process, process)
 		}
-		if process, err = writeBedOverride(base, work, req.BedType, req.NozzleVolumeTypes); err != nil {
+		if process, err = writeProcessOverride(base, work, over); err != nil {
 			w.log.Error("bed override", "job", id, "err", err)
 			return bad(sliceproto.CodeUnknownPreset, "process preset cannot take the overrides")
 		}
@@ -414,9 +414,18 @@ func (w *watcher) flatProcess(e Engine, id, fallback string) string {
 	return flat
 }
 
-// writeBedOverride copies the process preset into work with curr_bed_type and nozzle_volume_type set. LIVE for Orca: its system
+// processOverride is what a job changes in the process preset; the zero value changes nothing.
+type processOverride struct {
+	Bed         string   // curr_bed_type key; empty keeps the preset's plate
+	VolumeTypes []string // nozzle_volume_type; empty keeps the preset's
+	Support     bool     // enable_support on; false keeps the preset's setting
+}
+
+func (o processOverride) any() bool { return o.Bed != "" || len(o.VolumeTypes) > 0 || o.Support }
+
+// writeProcessOverride copies the process preset into work with the override applied. LIVE for Orca: its system
 // presets inherit by name, which a copy outside the datadir may lose.
-func writeBedOverride(process, work, bed string, volumeTypes []string) (string, error) {
+func writeProcessOverride(process, work string, o processOverride) (string, error) {
 	raw, err := sliceproto.ReadFile(filepath.Dir(process), filepath.Base(process), maxStubBytes)
 	if err != nil {
 		return "", err
@@ -425,11 +434,14 @@ func writeBedOverride(process, work, bed string, volumeTypes []string) (string, 
 	if err := json.Unmarshal(raw, &m); err != nil {
 		return "", err
 	}
-	if bed != "" {
-		m["curr_bed_type"] = sliceproto.BedTypeNames[bed]
+	if o.Bed != "" {
+		m["curr_bed_type"] = sliceproto.BedTypeNames[o.Bed]
 	}
-	if len(volumeTypes) > 0 {
-		m["nozzle_volume_type"] = volumeTypes // LIVE 2026-12-01: both engines slice High Flow with this key
+	if len(o.VolumeTypes) > 0 {
+		m["nozzle_volume_type"] = o.VolumeTypes // LIVE 2026-12-01: both engines slice High Flow with this key
+	}
+	if o.Support {
+		m["enable_support"] = "1" // support_type stays the preset's (tree(auto) on every H2D process)
 	}
 	out, err := json.Marshal(m)
 	if err != nil {

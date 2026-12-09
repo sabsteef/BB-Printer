@@ -748,15 +748,15 @@ func TestPublishOutputRefusals(t *testing.T) {
 
 func TestBedOverrideErrors(t *testing.T) {
 	d := t.TempDir()
-	if _, err := writeBedOverride(filepath.Join(d, "missing.json"), d, "cool_plate", nil); err == nil {
+	if _, err := writeProcessOverride(filepath.Join(d, "missing.json"), d, processOverride{Bed: "cool_plate"}); err == nil {
 		t.Error("missing process accepted")
 	}
 	_ = os.WriteFile(filepath.Join(d, "bad.json"), []byte("["), 0o600)
-	if _, err := writeBedOverride(filepath.Join(d, "bad.json"), d, "cool_plate", nil); err == nil {
+	if _, err := writeProcessOverride(filepath.Join(d, "bad.json"), d, processOverride{Bed: "cool_plate"}); err == nil {
 		t.Error("junk process accepted")
 	}
 	_ = os.WriteFile(filepath.Join(d, "ok.json"), []byte(`{"a":"b"}`), 0o600)
-	out, err := writeBedOverride(filepath.Join(d, "ok.json"), d, "textured_plate", nil)
+	out, err := writeProcessOverride(filepath.Join(d, "ok.json"), d, processOverride{Bed: "textured_plate"})
 	if err != nil {
 		t.Fatal(err)
 	}

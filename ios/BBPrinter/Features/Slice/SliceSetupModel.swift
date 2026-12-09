@@ -45,6 +45,8 @@ final class SliceSetupModel {
     private(set) var rows: [Row] = []
     private(set) var processID: String?
     private(set) var bedType: PrintBedType?
+    /// Generate support. Off by default, like the slicer's own quality presets.
+    private(set) var support = false
     private var attempt: (key: String, request: SliceRequest)?
     /// True once the user chose a plate themselves.
     private var bedPinned = false
@@ -135,7 +137,8 @@ final class SliceSetupModel {
         let choices = (1...plateColours.count).map { index in
             byIndex[index] ?? SliceFilamentChoice(index: index, presetID: first.presetID, tray: first.tray)
         }
-        return SliceRequest(source: source, plate: plate, processID: processID, bedType: bedType, filaments: choices)
+        return SliceRequest(source: source, plate: plate, processID: processID, bedType: bedType, filaments: choices,
+                            support: support ? true : nil)
     }
 
     /// The spool picked per required filament, for the result screen.
@@ -184,6 +187,7 @@ final class SliceSetupModel {
 
     func setProcess(_ id: String) { processID = id; changed() }
     func setBedType(_ type: PrintBedType) { bedType = type; bedPinned = true; changed() }
+    func setSupport(_ on: Bool) { support = on; changed() }
 
     /// Until the user picks a plate, follow the filaments: switch to the first plate all chosen presets allow.
     private func fitBed() {

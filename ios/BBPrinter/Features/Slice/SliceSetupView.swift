@@ -27,6 +27,7 @@ struct SliceSetupView: View {
             if model.plates.count > 1 { plateSection }
             printerSection
             qualitySection
+            supportSection
             filamentSection
             summarySection
         }
@@ -89,6 +90,15 @@ struct SliceSetupView: View {
         }
     }
 
+    private var supportSection: some View {
+        Section {
+            Toggle("Support", isOn: Binding(get: { model.support }, set: { model.setSupport($0) }))
+                .frame(minHeight: Size.touchTarget)
+        } footer: {
+            Text("Turn on for parts that overhang or hang in the air; without support they may fail. The slicer uses tree support, which is easy to remove.")
+        }
+    }
+
     private var filamentSection: some View {
         Section {
             ForEach(model.rows) { SliceColourRow(row: $0, model: model) }
@@ -118,7 +128,8 @@ struct SliceSetupView: View {
     private func summary(_ request: SliceRequest) -> String {
         let quality = model.processes.first { $0.id == request.processID }?.name ?? ""
         let colours = String(localized: "\(request.filaments.count) colours")
-        return "\(model.title) · \(quality) · \(request.bedType.name) · \(colours)"
+        let parts = [model.title, quality, request.bedType.name, colours] + (request.support == true ? [String(localized: "with support")] : [])
+        return parts.joined(separator: " · ")
     }
 
     private var sliceBar: some View {

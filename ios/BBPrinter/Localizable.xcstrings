@@ -7659,6 +7659,16 @@
         }
       }
     },
+    "Support": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Support"
+          }
+        }
+      }
+    },
     "Switches to an identical spool when a spool runs empty.": {
       "localizations": {
         "nl": {
@@ -10249,6 +10259,16 @@
         }
       }
     },
+    "Turn on for parts that overhang or hang in the air; without support they may fail. The slicer uses tree support, which is easy to remove.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zet aan voor delen die overhangen of in de lucht hangen; zonder support kan de print mislukken. De slicer gebruikt boomsupport, die makkelijk los te halen is."
+          }
+        }
+      }
+    },
     "Turn on timelapse when printing to get videos.": {
       "localizations": {
         "nl": {
@@ -10695,6 +10715,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Met automatisch afspelen uit start de camera pas als je erop tikt. Dit scheelt mobiele data."
+          }
+        }
+      }
+    },
+    "with support": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "met support"
           }
         }
       }

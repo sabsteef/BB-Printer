@@ -377,6 +377,8 @@ type StartRequest struct {
 	BedType   string           `json:"bed_type"`
 	Filaments []FilamentChoice `json:"filaments"`
 	Title     string           `json:"title,omitempty"`
+	// Support asks the slicer to generate support; the presets themselves have it off.
+	Support bool `json:"support,omitempty"`
 }
 
 // plan is a validated StartRequest with resolved presets.

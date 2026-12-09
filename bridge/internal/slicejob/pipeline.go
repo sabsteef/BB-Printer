@@ -221,6 +221,7 @@ func (s *Service) handOver(dir string, geo *prepared, in prepared, p plan, c Cho
 		Version: sliceproto.Version, Input: name, Engine: c.Engine, Fallback: c.Fallback,
 		Machine: p.machine.ID, Process: p.process.ID, BedType: p.req.BedType, Plate: p.req.Plate,
 		NozzleVolumeTypes: p.volumeTypes, FilamentColour: singleColour(s.spoolColoursNow(p)),
+		Support: p.req.Support,
 	}
 	for _, f := range p.filaments {
 		req.Filaments = append(req.Filaments, f.ID)

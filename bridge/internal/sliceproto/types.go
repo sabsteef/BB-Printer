@@ -123,6 +123,8 @@ type Request struct {
 	// FilamentColour ("#RRGGBB") is the spool the plate preview is drawn in. Only with one filament: with more, the
 	// slicer also derives the purge volumes from the colours.
 	FilamentColour string `json:"filament_colour,omitempty"`
+	// Support turns on the process preset's support (enable_support); false keeps the preset's own setting.
+	Support bool `json:"support,omitempty"`
 }
 
 var colourPattern = regexp.MustCompile(`\A#[0-9A-F]{6}\z`)

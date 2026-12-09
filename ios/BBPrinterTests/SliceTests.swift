@@ -351,6 +351,27 @@ private func jsonObject(_ value: some Encodable) throws -> [String: Any] {
         #expect(api.created[1].request.processID == "p-012")
     }
 
+    @Test func `support is off by default and sent only when switched on`() async throws {
+        let (model, api) = await setup()
+        #expect(!model.support)
+        let off = try #require(model.request)
+        #expect(try jsonObject(off)["support"] == nil)
+        model.setSupport(true)
+        let on = try #require(model.request)
+        #expect(try jsonObject(on)["support"] as? Bool == true)
+        await model.slice()
+        #expect(api.created.first?.request.support == true)
+    }
+
+    @Test func `switching support gets a new key`() async {
+        let (model, api) = await setup()
+        await model.slice()
+        model.resetSubmission()
+        model.setSupport(true)
+        await model.slice()
+        #expect(api.created.map(\.key) == ["k1", "k2"])
+    }
+
     @Test func `busy slicer shows the busy text and allows retry`() async {
         let api = FakeSliceAPI()
         api.createResults = [.failure(SliceFailure(code: "slicer_busy"))]

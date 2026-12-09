@@ -241,9 +241,11 @@ nonisolated struct SliceRequest: Encodable, Sendable, Equatable {
     let processID: String
     let bedType: PrintBedType
     let filaments: [SliceFilamentChoice]
+    /// Support on; nil (left out) keeps the preset's setting, which is off. Older bridges refuse the field.
+    var support: Bool?
 
     enum CodingKeys: String, CodingKey {
-        case source, plate, filaments
+        case source, plate, filaments, support
         case processID = "process_id"
         case bedType = "bed_type"
     }

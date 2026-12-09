@@ -34,3 +34,20 @@ func TestServiceRefusesUnknownNozzle(t *testing.T) {
 		t.Fatal("unknown nozzle accepted")
 	}
 }
+
+func TestServicePassesSupportChoiceToSlicer(t *testing.T) {
+	for _, want := range []bool{false, true} {
+		r := newRig(t, nil)
+		req := startReq()
+		req.Support = want
+		if sn := r.run(req); sn.State != StateDone {
+			t.Fatalf("support %v: %+v %v", want, sn, sn.Error)
+		}
+		r.slicer.mu.Lock()
+		got := r.slicer.reqs[0].Support
+		r.slicer.mu.Unlock()
+		if got != want {
+			t.Errorf("support %v reached the slicer as %v", want, got)
+		}
+	}
+}

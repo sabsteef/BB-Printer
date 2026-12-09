@@ -325,6 +325,25 @@ func TestAllowRules(t *testing.T) {
 	}
 }
 
+// A spool reports its filament id (tray_info_idx); each id a loaded spool can report must have an allowed preset
+// so the slice uses that exact filament.
+func TestAllowRulesCoverSpoolFilaments(t *testing.T) {
+	for name, id := range map[string]string{
+		"Bambu PETG Matte @BBL H2D 0.4 nozzle": "GFG03",
+		"Generic PETG HF @BBL H2D":             "GFG96",
+		"Generic PETG @BBL H2D":                "GFG99",
+		"Generic PLA @BBL H2D":                 "GFL99",
+	} {
+		p := sliceproto.Preset{Kind: "filament", Name: name, Nozzle: "0.8"}
+		if !Allowed(p) || TrayInfoID(p) != id {
+			t.Errorf("%s: allowed %v, id %q, want %q", name, Allowed(p), TrayInfoID(p), id)
+		}
+	}
+	if BedOK(sliceproto.Preset{Kind: "filament", Name: "Generic PETG HF @BBL H2D"}, "cool_plate") {
+		t.Error("generic PETG HF must not be allowed on the cool plate")
+	}
+}
+
 func twoPlateFile(t *testing.T) []byte {
 	g := "; printer_model = Bambu Lab H2D\nG1 X1\n"
 	si := `<config><plate><metadata key="index" value="1"/><filament id="1" tray_info_idx="" type="PLA" color="#FF0000" used_m="1" used_g="1"/></plate>` +

@@ -26,8 +26,14 @@ FILAMENTS = [
     {"slug": "pla-matte", "base": "Bambu PLA Matte"},
     {"slug": "petg-basic", "base": "Bambu PETG Basic"},
     {"slug": "petg-hf", "base": "Bambu PETG HF"},
+    {"slug": "petg-matte", "base": "Bambu PETG Matte"},
     {"slug": "abs", "base": "Bambu ABS"},
     {"slug": "asa", "base": "Bambu ASA"},
     {"slug": "tpu-95a-hf", "base": "Bambu TPU 95A HF", "external_only": True},
     {"slug": "support-for-pla", "base": "Bambu Support For PLA"},
+    # Generic presets: what a spool without a chip reports (tray_info_idx GFL99, GFG99, GFG96). One H2D preset
+    # covers every nozzle size; flatten.py uses it for 0.8 only when it lists the 0.8 machine.
+    {"slug": "pla-generic", "base": "Generic PLA"},
+    {"slug": "petg-generic", "base": "Generic PETG"},
+    {"slug": "petg-hf-generic", "base": "Generic PETG HF"},
 ]

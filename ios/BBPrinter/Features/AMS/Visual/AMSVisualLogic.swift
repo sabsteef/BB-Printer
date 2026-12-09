@@ -113,7 +113,7 @@ nonisolated enum AMSVisual {
 
     /// "Slot A2, PLA, red, 80 percent left, active".
     static func accessibilityLabel(name: String, spool: AMSStatus.Spool, isActive: Bool) -> String {
-        guard let material = spool.material else { return "\(name), \(String(localized: "empty"))" }
+        guard let material = FilamentName.full(spool) else { return "\(name), \(String(localized: "empty"))" }
         var parts = [name, material]
         switch fill(for: spool) {
         case .solid(let rgb): parts.append(colorName(rgb))

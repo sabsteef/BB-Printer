@@ -43,10 +43,15 @@ var filamentRules = map[string]filamentRule{
 	"bambu pla matte":       {"GFA01", 190, 250, allBeds},
 	"bambu petg basic":      {"GFG00", 220, 270, petgBeds},
 	"bambu petg hf":         {"GFG02", 220, 270, petgBeds},
+	"bambu petg matte":      {"GFG03", 230, 270, petgBeds},
 	"bambu abs":             {"GFB00", 240, 290, warmBeds},
 	"bambu asa":             {"GFB01", 240, 290, warmBeds},
 	"bambu tpu 95a hf":      {"GFU00", 200, 250, []string{threemf.BedEng, threemf.BedTextured}},
 	"bambu support for pla": {"GFS02", 190, 250, allBeds},
+	// Generic presets, what a spool without a chip reports. Bands from the profiles (2026-12-09).
+	"generic pla":     {"GFL99", 190, 240, allBeds},
+	"generic petg":    {"GFG99", 220, 270, petgBeds},
+	"generic petg hf": {"GFG96", 220, 270, petgBeds},
 }
 
 func ruleFor(p sliceproto.Preset) (filamentRule, bool) {

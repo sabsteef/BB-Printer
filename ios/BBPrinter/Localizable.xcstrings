@@ -6068,6 +6068,16 @@
         }
       }
     },
+    "Read from the chip": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uitgelezen van de chip"
+          }
+        }
+      }
+    },
     "Read tags at startup": {
       "localizations": {
         "nl": {
@@ -6284,6 +6294,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nozzletemperatuur rechts"
+          }
+        }
+      }
+    },
+    "Set by hand": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Met de hand ingesteld"
           }
         }
       }

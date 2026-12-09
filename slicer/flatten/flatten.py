@@ -86,6 +86,18 @@ def nozzle_tag(nozzle):
     return nozzle.replace(".", "")
 
 
+def fits(index, name, machine):
+    """Whether a filament preset may be used on the machine. A name without a nozzle size ("... @BBL H2D") is
+    shared by several nozzles; it fits only when its compatible_printers lists the machine (or lists none)."""
+    if re.search(r" \d\.\d nozzle$", name):
+        return True
+    key = find_ci(index, name)
+    if not key:
+        return True  # emit() reports the missing preset
+    printers = resolve(index, key).get("compatible_printers") or []
+    return not printers or machine in printers
+
+
 def find_ci(index, name):
     low = name.lower()
     for k in index:
@@ -151,11 +163,14 @@ def main(bs_root, orca_root, out):
 
     for nozzle in sorted({m["nozzle"] for m in MACHINES}):
         # 0.8 presets carry the nozzle in the name; 0.4 ones either have none or " 0.4 nozzle"
-        suffixes = [" @BBL H2D 0.8 nozzle"] if nozzle == "0.8" else [" @BBL H2D", " @BBL H2D 0.4 nozzle"]
+        suffixes = [" @BBL H2D 0.8 nozzle", " @BBL H2D"] if nozzle == "0.8" else [" @BBL H2D", " @BBL H2D 0.4 nozzle"]
+        machine = next(m["name"] for m in MACHINES if m["nozzle"] == nozzle)
         got = []
         for f in FILAMENTS:
             row = None
             for suffix in suffixes:
+                if not fits(idx["filament"], f["base"] + suffix, machine):
+                    continue
                 row = emit(f"f-h2d{nozzle_tag(nozzle)}-{f['slug']}", "filament", f["base"] + suffix, {"nozzle": nozzle})
                 if row:
                     break

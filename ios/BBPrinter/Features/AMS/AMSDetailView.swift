@@ -93,6 +93,9 @@ struct AMSDetailView: View {
                                 sceneTarget(target, content: content, ams: ams)
                             }
                             unitPicker(ams)
+                            if let ref = visibleSelection(ams), let spool = AMSSpoolSelection.spool(ref, in: ams) {
+                                SpoolInfoRow(name: AMSSpoolSelection.name(ref, in: ams), spool: spool)
+                            }
                             actionRow(ams)
                         }
                     }

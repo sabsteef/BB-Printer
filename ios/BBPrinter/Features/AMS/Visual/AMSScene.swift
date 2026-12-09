@@ -389,8 +389,8 @@ struct AMSScene<Wrap: View>: View {
     private func slotView(ref: AMSSlotRef, spool: AMSStatus.Spool, rect: CGRect, frame: AMSSceneLayout.UnitFrame) -> some View {
         let active = isActive(ref)
         return ZStack {
-            if let material = spool.material {
-                Text(material).font((isSolo ? Font.title3 : isLarge ? Font.footnote : Font.caption2).weight(.semibold))
+            if let label = FilamentName.short(spool) {
+                Text(label).font((isSolo ? Font.title3 : isLarge ? Font.footnote : Font.caption2).weight(.semibold))
                     .foregroundStyle(active ? AMSScenePalette.teal : AMSScenePalette.text)
                     .lineLimit(1).minimumScaleFactor(0.45)
                     .frame(width: rect.width * 0.86).position(x: rect.midX, y: AMSSceneLayout.labelTop + (isSolo ? 3 : 7))

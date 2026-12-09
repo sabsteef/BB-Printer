@@ -4,6 +4,10 @@ An iOS app and a small self-hosted server to use a Bambu Lab H2D in LAN-only / D
 
 This is an independent hobby project. It is not made, endorsed or supported by Bambu Lab, and it contains none of their code, icons or images. "Bambu Lab", "H2D", "AMS" and "MakerWorld" are names of their respective owners.
 
+| Printer | Filament | AMS | Models |
+|---|---|---|---|
+| <img src="docs/screenshots/printer.png" alt="Printer screen with nozzle, bed and chamber temperatures and the last print" width="200"> | <img src="docs/screenshots/filament.png" alt="Device controls and both AMS units with their spools" width="200"> | <img src="docs/screenshots/ams.png" alt="AMS screen with the selected spool, its filament, nozzle range and flow calibration" width="200"> | <img src="docs/screenshots/models.png" alt="Models tab with trending MakerWorld models" width="200"> |
+
 ## How it works
 
 ```
